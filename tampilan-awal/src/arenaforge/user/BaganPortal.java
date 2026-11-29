@@ -41,3 +41,5 @@ class BaganPortal extends JComponent {
 
     private int pusatY(int kolom, int indeks) {
         if (kolom == 0) {
+            return ATAS + TINGGI_KOTAK / 2 + indeks * (TINGGI_KOTAK + JARAK_LAGA);
+        }
