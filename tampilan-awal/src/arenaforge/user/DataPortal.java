@@ -35,6 +35,8 @@ public final class DataPortal {
                     Lomba.GRUP_KNOCKOUT, 4, 2, false),
             new Lomba("LIGA-KAMPUS", "Liga Kampus MLBB", "Mobile Legends", 16, 9, "Panitia ArenaForge",
                     Lomba.LIGA, 5, 2, true),
+            new Lomba("TKN-RANKED", "Tekken Ranked Night", "Tekken", 8, 8, "Panitia ArenaForge",
+                    Lomba.KNOCKOUT, 1, 0, false)));
 
     private DataPortal() {
     }
