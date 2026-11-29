@@ -322,3 +322,5 @@ class DetailLomba extends PanelGulir {
                     b.getSelisih() > 0 ? "+" + b.getSelisih() : String.valueOf(b.getSelisih()), b.getPoin(), ket);
             if (b.getTim().equals(turnamen.getTimSaya())) {
                 barisSaya = i;
+            }
+        }
