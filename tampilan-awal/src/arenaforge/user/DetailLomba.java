@@ -209,3 +209,6 @@ class DetailLomba extends PanelGulir {
         }
         for (String fase : turnamen.faseKnockout()) {
             urutan.addAll(turnamen.lagaFase(fase));
+        }
+
+        String bagianSebelumnya = null;
