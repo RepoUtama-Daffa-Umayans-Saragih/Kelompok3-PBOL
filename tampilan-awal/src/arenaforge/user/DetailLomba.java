@@ -182,3 +182,5 @@ class DetailLomba extends PanelGulir {
             isi.add(jarak(4));
             isi.add(kiri(Tema.redup("Bingkai merah menandai laga timmu. Garis merah tebal adalah jalur kemenangan timmu.")));
             isi.add(jarak(10));
+            isi.add(kiri(new BaganPortal(turnamen)));
+        }
