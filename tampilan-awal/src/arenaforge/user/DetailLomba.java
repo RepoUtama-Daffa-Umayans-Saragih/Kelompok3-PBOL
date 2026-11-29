@@ -237,3 +237,5 @@ class DetailLomba extends PanelGulir {
     }
 
     private Kartu barisLaga(Laga laga, boolean berikutnya, boolean tandaiTimku) {
+        JPanel tengah = new JPanel();
+        tengah.setLayout(new BoxLayout(tengah, BoxLayout.X_AXIS));
