@@ -60,6 +60,8 @@ public final class DataPortal {
         if (terbaru == null) {
             return "Lomba " + lomba.nama() + " sudah tidak ada.";
         }
+        if (sudahDiikuti(terbaru)) {
+            return "Kamu sudah terdaftar di " + terbaru.nama() + ".";
     }
 
     public static boolean sudahDiikuti(Lomba lomba) {
