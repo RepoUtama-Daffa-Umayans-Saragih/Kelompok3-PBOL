@@ -198,3 +198,5 @@ class DetailLomba extends PanelGulir {
 
     private void isiJadwal(JPanel daftar, boolean hanyaTimku, Tombol timku, Tombol semua) {
         timku.setAktif(hanyaTimku);
+        semua.setAktif(!hanyaTimku);
+        daftar.removeAll();
