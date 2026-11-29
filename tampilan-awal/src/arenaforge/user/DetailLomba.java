@@ -48,3 +48,5 @@ class DetailLomba extends PanelGulir {
     private static final String TAB_STATUS = "Status Tim";
 
     private final Turnamen turnamen;
+    private final String namaPlayer;
+    private final Map<String, Tombol> tab = new LinkedHashMap<>();
