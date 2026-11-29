@@ -119,6 +119,9 @@ public class PortalPlayer extends JPanel {
         };
         tampilkan(isi);
     }
+
+    /** Halaman lanjutan (detail lomba, buat tim). Menu induknya tetap ditandai di menu samping. */
+    private void bukaSubhalaman(String menuInduk, JPanel isi) {
         area.setViewportView(isi);
         SwingUtilities.invokeLater(() -> area.getVerticalScrollBar().setValue(0));
     }
