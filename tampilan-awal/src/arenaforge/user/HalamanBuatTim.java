@@ -75,3 +75,5 @@ class HalamanBuatTim extends PanelGulir {
         pasangEsc(kembali);
 
         wadahForm.setLayout(new BoxLayout(wadahForm, BoxLayout.Y_AXIS));
+        wadahForm.setOpaque(false);
+        wadahPesan.setOpaque(false);
