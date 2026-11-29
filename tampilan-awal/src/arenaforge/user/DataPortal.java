@@ -69,6 +69,8 @@ public final class DataPortal {
 
         Turnamen t = new Turnamen(terbaru.nama(), terbaru.game(),
                 terbaru.kuota() + " peserta, " + terbaru.format().toLowerCase(Locale.ROOT)
+                        + ", jadwal menyusul dari penyelenggara", namaTim.trim(), roleSaya, 2);
+        t.setTahapanAwal(switch (terbaru.format()) {
     }
 
     public static boolean sudahDiikuti(Lomba lomba) {
