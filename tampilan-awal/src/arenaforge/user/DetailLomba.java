@@ -435,3 +435,5 @@ class DetailLomba extends PanelGulir {
     // ---------------- Bantuan ----------------
 
     private static JPanel kolom() {
+        JPanel p = new JPanel();
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
