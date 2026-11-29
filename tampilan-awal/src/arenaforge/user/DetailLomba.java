@@ -243,3 +243,5 @@ class DetailLomba extends PanelGulir {
         tengah.add(lebar(Tema.redup(PortalPlayer.WAKTU_PENDEK.format(laga.waktu())), 140, SwingConstants.LEFT));
         tengah.add(lebar(namaTim(laga, laga.timA()), 170, SwingConstants.RIGHT));
         tengah.add(lebar(laga.selesai()
+                ? Tema.label(laga.skorA() + " - " + laga.skorB(), Font.BOLD, 15f)
+                : Tema.redup("vs"), 64, SwingConstants.CENTER));
