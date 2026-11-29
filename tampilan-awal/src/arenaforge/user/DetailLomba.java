@@ -193,3 +193,5 @@ class DetailLomba extends PanelGulir {
             public Dimension getMaximumSize() {
                 return getPreferredSize();
             }
+        };
+    }
