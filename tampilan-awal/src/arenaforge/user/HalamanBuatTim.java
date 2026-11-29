@@ -98,3 +98,5 @@ class HalamanBuatTim extends PanelGulir {
             wadahForm.add(kiri(Tema.redup("Kamu terhitung sebagai pemain inti ke-1. Isi " + (lomba.inti() - 1)
                     + " pemain inti lainnya.")));
             wadahForm.add(jarak(6));
+            wadahForm.add(kiri(barisAnggota("Inti", 2, lomba.inti(), nickInti, roleInti)));
+        }
