@@ -177,3 +177,5 @@ class HalamanBuatTim extends PanelGulir {
             }
             roster.add(new Anggota(nick, (String) roleInti.get(i).getSelectedItem(), true));
         }
+        for (int i = 0; i < nickCadangan.size(); i++) {
+            String nick = nickCadangan.get(i).getText().trim();
