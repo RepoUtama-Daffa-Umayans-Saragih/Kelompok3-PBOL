@@ -39,3 +39,5 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 
 /**
+ * Detail satu lomba untuk player, dibuka dari Dashboard: tab Jadwal &amp; Bracket, Klasemen, dan Status Tim.
+ * Tombol "Kembali ke Dashboard" atau tombol Esc kembali ke Dashboard.
