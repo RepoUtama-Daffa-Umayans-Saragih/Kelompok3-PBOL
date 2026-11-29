@@ -189,3 +189,5 @@ class DetailLomba extends PanelGulir {
 
     private static Tombol tombolSegmen(String teks) {
         return new Tombol(teks, Tombol.Jenis.MENU) {
+            @Override
+            public Dimension getMaximumSize() {
