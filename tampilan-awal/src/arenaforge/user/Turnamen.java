@@ -121,6 +121,9 @@ public class Turnamen {
      */
     public void setTahapanAwal(List<String> tahapanAwal) {
         this.tahapanAwal = List.copyOf(tahapanAwal);
+    }
+
+    public void setFormatLomba(String formatLomba) {
     /** Tahapan turnamen dari awal sampai akhir: fase grup, lalu fase knockout. */
     public List<String> tahapan() {
         List<String> daftar = new ArrayList<>();
