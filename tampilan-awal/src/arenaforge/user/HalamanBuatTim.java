@@ -200,3 +200,6 @@ class HalamanBuatTim extends PanelGulir {
             return;
         }
         tampilkanBerhasil(namaTim, roster.size());
+    }
+
+    private void tampilkanBerhasil(String namaTim, int jumlahPemain) {
