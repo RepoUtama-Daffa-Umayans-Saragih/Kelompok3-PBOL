@@ -50,3 +50,6 @@ class DetailLomba extends PanelGulir {
     private final Turnamen turnamen;
     private final String namaPlayer;
     private final Map<String, Tombol> tab = new LinkedHashMap<>();
+    private final JPanel isiTab = new JPanel(new BorderLayout());
+
+    DetailLomba(Turnamen turnamen, String namaPlayer, Runnable kembali) {
