@@ -92,3 +92,5 @@ class HalamanBuatTim extends PanelGulir {
 
         // Kamu sendiri sudah mengisi satu slot inti
         if (lomba.inti() > 1) {
+            wadahForm.add(jarak(22));
+            wadahForm.add(judulBagian("Pemain inti (wajib)"));
