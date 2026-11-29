@@ -405,3 +405,5 @@ class DetailLomba extends PanelGulir {
             JPanel tabel = tabelPas(roster);
             tabel.setMaximumSize(new Dimension(520, tabel.getPreferredSize().height));
             isi.add(kiri(tabel));
+        }
+        return isi;
