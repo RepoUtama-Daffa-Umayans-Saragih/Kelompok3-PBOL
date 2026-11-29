@@ -431,3 +431,7 @@ class DetailLomba extends PanelGulir {
         chip.setPreferredSize(new Dimension(32, 32));
         return chip;
     }
+
+    // ---------------- Bantuan ----------------
+
+    private static JPanel kolom() {
