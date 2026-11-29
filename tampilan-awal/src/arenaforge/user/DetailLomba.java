@@ -389,3 +389,5 @@ class DetailLomba extends PanelGulir {
         if (turnamen.getRoster().isEmpty()) {
             isi.add(kosong("Roster belum diisi.", "Kapten tim melengkapi roster saat mendaftarkan tim."));
         } else {
+            TabelData roster = new TabelData("Nickname", "Role", "Inti / cadangan")
+                    .lebarKolom(0, 200).lebarKolom(1, 150).lebarKolom(2, 130);
