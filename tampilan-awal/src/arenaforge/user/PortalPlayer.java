@@ -126,6 +126,9 @@ public class PortalPlayer extends JPanel {
         menu.forEach((judul, tombol) -> tombol.setAktif(judul.equals(menuInduk)));
         tampilkan(isi);
     }
+
+    void bukaDetail(Turnamen t) {
+        bukaSubhalaman(DASHBOARD, new DetailLomba(t, namaPlayer, () -> bukaMenu(DASHBOARD)));
         area.setViewportView(isi);
         SwingUtilities.invokeLater(() -> area.getVerticalScrollBar().setValue(0));
     }
