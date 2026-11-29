@@ -257,3 +257,5 @@ class DetailLomba extends PanelGulir {
                 .warna(tandaiTimku ? Tema.PERMUKAAN_TERANG : Tema.PERMUKAAN, tandaiTimku ? Tema.MERAH : null)
                 .lengkung(12);
         baris.setBorder(Tema.padding(10, 16, 10, 16));
+        baris.add(tengah, BorderLayout.CENTER);
+        baris.add(status, BorderLayout.EAST);
