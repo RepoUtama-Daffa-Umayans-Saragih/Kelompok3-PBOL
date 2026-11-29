@@ -20,3 +20,5 @@ import javax.swing.JComponent;
 class BaganPortal extends JComponent {
     private static final int LEBAR_KOTAK = 210;
     private static final int TINGGI_WAKTU = 20;
+    private static final int TINGGI_BARIS = 26;
+    private static final int TINGGI_KOTAK = TINGGI_WAKTU + TINGGI_BARIS * 2;
