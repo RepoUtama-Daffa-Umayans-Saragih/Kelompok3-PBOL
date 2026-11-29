@@ -74,3 +74,5 @@ class DetailLomba extends PanelGulir {
         judul.setAlignmentY(0.5f);
         JComponent lencana = lencanaStatus(turnamen.statusTim());
         lencana.setAlignmentY(0.5f);
+        barisJudul.add(judul);
+        barisJudul.add(Box.createHorizontalStrut(14));
