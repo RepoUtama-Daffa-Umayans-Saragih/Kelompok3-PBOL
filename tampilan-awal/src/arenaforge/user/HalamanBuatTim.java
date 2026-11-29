@@ -133,3 +133,5 @@ class HalamanBuatTim extends PanelGulir {
             JTextField tf = Isian.teks(16);
             tf.getAccessibleContext().setAccessibleName("Nickname " + jenis.toLowerCase(Locale.ROOT) + " ke-" + nomor);
             ComboGelap<String> cb = new ComboGelap<>(daftarRole.toArray(new String[0]));
+            cb.getAccessibleContext().setAccessibleName("Role " + jenis.toLowerCase(Locale.ROOT) + " ke-" + nomor);
+            tf.addActionListener(e -> daftarkan());
