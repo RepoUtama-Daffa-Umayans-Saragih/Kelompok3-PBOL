@@ -67,3 +67,6 @@ class HalamanBuatTim extends PanelGulir {
         halaman = PortalPlayer.halaman("Buat tim untuk " + lomba.nama(),
                 lomba.game() + ", " + lomba.format() + ". Aturan tim dari penyelenggara: " + lomba.aturanRoster() + ".");
         add(halaman, BorderLayout.CENTER);
+
+        Tombol btnKembali = new Tombol("Kembali ke Ikut lomba", Tombol.Jenis.KEDUA);
+        btnKembali.addActionListener(e -> kembali.run());
