@@ -10,3 +10,5 @@ import arenaforge.model.Game;
 import arenaforge.ui.ComboGelap;
 import arenaforge.ui.Formulir;
 import arenaforge.ui.Isian;
+import arenaforge.ui.Kartu;
+import arenaforge.ui.PanelGulir;
