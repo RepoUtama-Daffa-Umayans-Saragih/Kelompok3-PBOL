@@ -130,7 +130,7 @@ class HalamanBuatLomba extends PanelGulir {
     }
 
     private Kartu barisBuatan(Lomba lomba, boolean baruDibuat) {
-        JPanel info = new JPanel(new java.awt.GridLayout(2, 1, 0, 2));
+        JPanel info = new JPanel(new java.awt.GridLayout(3, 1, 0, 2));
         info.setOpaque(false);
         info.add(Tema.label(lomba.nama() + (baruDibuat ? " (baru dibuat)" : ""), Font.BOLD, 14f));
         info.add(Tema.redup(lomba.game() + ", " + lomba.terdaftar() + " dari " + lomba.kuota() + " peserta terdaftar"));
