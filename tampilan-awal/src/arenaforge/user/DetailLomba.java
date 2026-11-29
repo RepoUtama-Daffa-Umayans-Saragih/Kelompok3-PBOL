@@ -72,3 +72,5 @@ class DetailLomba extends PanelGulir {
         barisJudul.setOpaque(false);
         JLabel judul = Tema.label(turnamen.getNama(), Font.BOLD, 26f);
         judul.setAlignmentY(0.5f);
+        JComponent lencana = lencanaStatus(turnamen.statusTim());
+        lencana.setAlignmentY(0.5f);
