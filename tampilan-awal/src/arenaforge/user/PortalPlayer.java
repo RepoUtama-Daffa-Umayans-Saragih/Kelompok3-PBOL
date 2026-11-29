@@ -134,6 +134,9 @@ public class PortalPlayer extends JPanel {
     void bukaBuatTim(Lomba lomba) {
         bukaSubhalaman(IKUT_LOMBA, new HalamanBuatTim(lomba, namaPlayer,
                 () -> bukaMenu(IKUT_LOMBA), () -> bukaMenu(DASHBOARD)));
+    }
+
+    private void tampilkan(JPanel isi) {
         area.setViewportView(isi);
         SwingUtilities.invokeLater(() -> area.getVerticalScrollBar().setValue(0));
     }
