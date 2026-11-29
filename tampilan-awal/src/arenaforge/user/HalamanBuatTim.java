@@ -120,3 +120,5 @@ class HalamanBuatTim extends PanelGulir {
         barisTombol.setMaximumSize(new Dimension(Integer.MAX_VALUE, barisTombol.getPreferredSize().height));
 
         wadahForm.add(jarak(22));
+        wadahForm.add(kiri(barisTombol));
+        wadahForm.add(jarak(8));
