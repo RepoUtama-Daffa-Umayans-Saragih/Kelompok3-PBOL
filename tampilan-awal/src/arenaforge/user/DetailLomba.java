@@ -356,3 +356,6 @@ class DetailLomba extends PanelGulir {
                         : "vs " + berikut.lawan(tim) + ", " + namaFase(berikut) + ", "
                                 + PortalPlayer.WAKTU_PENDEK.format(berikut.waktu())));
         fakta.setMaximumSize(new Dimension(720, fakta.getPreferredSize().height));
+
+        isi.add(kiri(Tema.label(tim, Font.BOLD, 24f)));
+        isi.add(jarak(4));
