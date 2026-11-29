@@ -468,3 +468,5 @@ class DetailLomba extends PanelGulir {
             }
         };
         panel.setOpaque(false);
+        panel.add(tabel.getTableHeader(), BorderLayout.NORTH);
+        panel.add(tabel, BorderLayout.CENTER);
