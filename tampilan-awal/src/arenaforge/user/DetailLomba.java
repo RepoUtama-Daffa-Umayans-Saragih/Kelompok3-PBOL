@@ -472,3 +472,6 @@ class DetailLomba extends PanelGulir {
         panel.add(tabel, BorderLayout.CENTER);
         return panel;
     }
+
+    private static long hitung(List<String> performa, String hasil) {
+        return performa.stream().filter(hasil::equals).count();
