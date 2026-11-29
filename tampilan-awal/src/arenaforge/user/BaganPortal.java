@@ -38,3 +38,6 @@ class BaganPortal extends JComponent {
         // Isi bagan juga tertulis sebagai teks di daftar jadwal di atasnya, jadi pembaca layar tetap mendapat infonya
         setToolTipText("Bracket " + turnamen.getNama());
     }
+
+    private int pusatY(int kolom, int indeks) {
+        if (kolom == 0) {
