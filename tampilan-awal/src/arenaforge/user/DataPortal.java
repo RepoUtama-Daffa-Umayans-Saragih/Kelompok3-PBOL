@@ -75,6 +75,8 @@ public final class DataPortal {
             case Lomba.KNOCKOUT -> List.of("Knockout");
             default -> List.of("Fase Grup", "Knockout");
         });
+        t.setFormatLomba(terbaru.format());
+        for (Anggota anggota : roster) {
     }
 
     public static boolean sudahDiikuti(Lomba lomba) {
