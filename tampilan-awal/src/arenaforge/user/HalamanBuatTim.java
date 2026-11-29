@@ -113,3 +113,5 @@ class HalamanBuatTim extends PanelGulir {
 
         Tombol btnDaftar = new Tombol("Daftarkan tim", Tombol.Jenis.UTAMA);
         btnDaftar.addActionListener(e -> daftarkan());
+        tfNamaTim.addActionListener(e -> daftarkan());
+        JPanel barisTombol = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
