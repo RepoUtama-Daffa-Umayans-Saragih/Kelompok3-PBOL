@@ -124,6 +124,8 @@ public class PortalPlayer extends JPanel {
     private void bukaSubhalaman(String menuInduk, JPanel isi) {
         menuAktif = null; // klik menu induk lagi akan memuat ulang halaman induknya
         menu.forEach((judul, tombol) -> tombol.setAktif(judul.equals(menuInduk)));
+        tampilkan(isi);
+    }
         area.setViewportView(isi);
         SwingUtilities.invokeLater(() -> area.getVerticalScrollBar().setValue(0));
     }
