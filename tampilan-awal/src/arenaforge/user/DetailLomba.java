@@ -475,3 +475,6 @@ class DetailLomba extends PanelGulir {
 
     private static long hitung(List<String> performa, String hasil) {
         return performa.stream().filter(hasil::equals).count();
+    }
+
+    /** Tombol Esc kembali ke Dashboard. */
