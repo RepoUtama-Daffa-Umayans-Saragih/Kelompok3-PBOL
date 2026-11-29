@@ -314,3 +314,5 @@ class DetailLomba extends PanelGulir {
         TabelData tabel = new TabelData("#", "Tim", "Main", "M", "S", "K", "+/-", "Poin", "Keterangan")
                 .ratakanTengah(0, 2, 3, 4, 5, 6, 7).lebarKolom(0, 36).lebarKolom(1, 190).lebarKolom(8, 110);
         int barisSaya = -1;
+        for (int i = 0; i < klasemen.size(); i++) {
+            BarisKlasemen b = klasemen.get(i);
