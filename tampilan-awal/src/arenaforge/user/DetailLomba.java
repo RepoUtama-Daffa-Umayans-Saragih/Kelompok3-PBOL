@@ -241,3 +241,5 @@ class DetailLomba extends PanelGulir {
         tengah.setLayout(new BoxLayout(tengah, BoxLayout.X_AXIS));
         tengah.setOpaque(false);
         tengah.add(lebar(Tema.redup(PortalPlayer.WAKTU_PENDEK.format(laga.waktu())), 140, SwingConstants.LEFT));
+        tengah.add(lebar(namaTim(laga, laga.timA()), 170, SwingConstants.RIGHT));
+        tengah.add(lebar(laga.selesai()
