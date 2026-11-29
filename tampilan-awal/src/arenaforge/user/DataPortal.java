@@ -73,6 +73,8 @@ public final class DataPortal {
         t.setTahapanAwal(switch (terbaru.format()) {
             case Lomba.LIGA -> List.of("Liga");
             case Lomba.KNOCKOUT -> List.of("Knockout");
+            default -> List.of("Fase Grup", "Knockout");
+        });
     }
 
     public static boolean sudahDiikuti(Lomba lomba) {
