@@ -75,3 +75,5 @@ class BaganPortal extends JComponent {
         for (int k = 0; k < fase.size(); k++) {
             List<Laga> laga = turnamen.lagaFase(fase.get(k));
             int x = PINGGIR + k * (LEBAR_KOTAK + JARAK_KOLOM);
+            g.setFont(Tema.font(Font.BOLD, 12f));
+            g.setColor(Tema.TEKS_REDUP);
