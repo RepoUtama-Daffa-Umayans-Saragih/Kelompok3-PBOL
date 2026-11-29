@@ -486,3 +486,5 @@ class DetailLomba extends PanelGulir {
                 kembali.run();
             }
         });
+    }
+}
