@@ -132,3 +132,5 @@ class DetailLomba extends PanelGulir {
             default -> tabJadwal();
         }, BorderLayout.NORTH);
         isiTab.revalidate();
+        isiTab.repaint();
+    }
