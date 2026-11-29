@@ -99,3 +99,5 @@ class BaganPortal extends JComponent {
     }
 
     private void gambarKotak(Graphics2D g, Laga laga, int x, int y, boolean lagaSaya) {
+        g.setColor(Tema.PERMUKAAN);
+        g.fillRoundRect(x, y, LEBAR_KOTAK, TINGGI_KOTAK, 10, 10);
