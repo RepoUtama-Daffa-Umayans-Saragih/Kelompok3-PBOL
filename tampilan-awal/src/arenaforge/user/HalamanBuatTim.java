@@ -225,3 +225,5 @@ class HalamanBuatTim extends PanelGulir {
 
         wadahForm.removeAll();
         wadahForm.add(kiri(panel));
+        wadahForm.revalidate();
+        wadahForm.repaint();
