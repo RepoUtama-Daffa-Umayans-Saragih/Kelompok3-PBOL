@@ -429,3 +429,5 @@ class DetailLomba extends PanelGulir {
         }
         chip.setToolTipText(hasil.equals("M") ? "Menang" : hasil.equals("S") ? "Seri" : "Kalah");
         chip.setPreferredSize(new Dimension(32, 32));
+        return chip;
+    }
