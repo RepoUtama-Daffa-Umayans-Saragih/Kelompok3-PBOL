@@ -455,3 +455,5 @@ class DetailLomba extends PanelGulir {
         label.setMinimumSize(d);
         label.setMaximumSize(d);
         label.setHorizontalAlignment(rata);
+        return label;
+    }
