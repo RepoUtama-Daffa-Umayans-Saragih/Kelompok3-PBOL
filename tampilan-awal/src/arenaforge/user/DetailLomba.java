@@ -421,3 +421,5 @@ class DetailLomba extends PanelGulir {
         Color latar = switch (hasil) {
             case "M" -> Tema.MERAH_TUA;
             case "S" -> Tema.MARUN;
+            default -> Tema.ABU;
+        };
