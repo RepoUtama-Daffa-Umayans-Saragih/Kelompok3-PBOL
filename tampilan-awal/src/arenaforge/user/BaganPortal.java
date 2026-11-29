@@ -127,3 +127,5 @@ class BaganPortal extends JComponent {
         Color warna = menang ? Tema.TEKS : kalah || !pasti ? Tema.TEKS_TBD : Tema.TEKS;
         g.setColor(warna);
         int yTeks = y + (TINGGI_BARIS + fm.getAscent() - fm.getDescent()) / 2;
+        String teks = tim;
+        while (fm.stringWidth(teks) > LEBAR_KOTAK - 48 && teks.length() > 3) {
