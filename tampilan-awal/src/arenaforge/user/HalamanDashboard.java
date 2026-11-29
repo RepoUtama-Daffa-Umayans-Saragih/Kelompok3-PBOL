@@ -40,6 +40,7 @@ import javax.swing.JScrollPane;
  * - Bagian laga berikutnya di dalam card telah dihilangkan.
  */
 class HalamanDashboard extends PanelGulir {
+    private final Consumer<Turnamen> bukaDetail;
 
     /** Satu agenda laga berikutnya beserta turnamen asalnya. */
     private record AgendaLaga(Turnamen turnamen, Laga laga) {
