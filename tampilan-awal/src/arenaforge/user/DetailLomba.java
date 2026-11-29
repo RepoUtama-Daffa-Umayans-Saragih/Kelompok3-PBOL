@@ -368,3 +368,5 @@ class DetailLomba extends PanelGulir {
         isi.add(jarak(8));
         if (performa.isEmpty()) {
             isi.add(kiri(Tema.redup("Timmu belum memainkan laga.")));
+        } else {
+            JPanel chip = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
