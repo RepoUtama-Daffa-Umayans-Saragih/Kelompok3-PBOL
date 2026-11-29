@@ -26,6 +26,7 @@ class HalamanIkutLomba extends PanelGulir {
     private final JTextField tfKode = Isian.teks(18);
     private final JPanel wadahPesan = new JPanel(new BorderLayout());
     private final JPanel wadahHasil = new JPanel(new BorderLayout());
+    private final Consumer<Lomba> bukaBuatTim;
 
     HalamanIkutLomba() {
         super(new BorderLayout());
