@@ -160,3 +160,6 @@ class DetailLomba extends PanelGulir {
         segmen.add(semua);
         kepala.add(segmen, BorderLayout.EAST);
         kepala.setMaximumSize(new Dimension(Integer.MAX_VALUE, kepala.getPreferredSize().height));
+
+        isi.add(jarak(28));
+        isi.add(kiri(kepala));
