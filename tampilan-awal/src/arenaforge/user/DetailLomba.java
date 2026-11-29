@@ -124,3 +124,5 @@ class DetailLomba extends PanelGulir {
     }
 
     private void bukaTab(String nama) {
+        tab.forEach((judul, tombol) -> tombol.setAktif(judul.equals(nama)));
+        isiTab.removeAll();
