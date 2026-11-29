@@ -45,3 +45,6 @@ class BaganPortal extends JComponent {
         }
         return (pusatY(kolom - 1, 2 * indeks) + pusatY(kolom - 1, 2 * indeks + 1)) / 2;
     }
+
+    @Override
+    public Dimension getPreferredSize() {
