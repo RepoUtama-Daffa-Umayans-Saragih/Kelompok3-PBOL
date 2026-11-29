@@ -138,7 +138,8 @@ public class PortalPlayer extends JPanel {
 
     private void tampilkan(JPanel isi) {
         area.setViewportView(isi);
-        SwingUtilities.invokeLater(() -> area.getVerticalScrollBar().setValue(0));
+        SwingUtilities.invokeLater(() -> {
+            area.getVerticalScrollBar().setValue(0);
     }
 
     private static LocalDateTime waktuBerikutnya(Turnamen t) {
