@@ -119,3 +119,5 @@ class DetailLomba extends PanelGulir {
             baris.add(t);
             baris.add(Box.createHorizontalStrut(6));
         }
+        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, baris.getPreferredSize().height));
+        return baris;
