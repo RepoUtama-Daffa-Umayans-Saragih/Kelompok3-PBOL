@@ -17,6 +17,9 @@ public record Lomba(String kode, String nama, String game, int kuota, int terdaf
     public static final String LIGA = "Liga";
     public static final String[] SEMUA_FORMAT = {GRUP_KNOCKOUT, KNOCKOUT, LIGA};
 
+    /** Batas total pemain per tim (inti + cadangan). */
+    public static final int MAKS_PEMAIN = 22;
+
     public boolean penuh() {
         return terdaftar >= kuota;
     }
