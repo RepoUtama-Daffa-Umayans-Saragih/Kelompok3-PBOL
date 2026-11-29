@@ -264,3 +264,5 @@ class DetailLomba extends PanelGulir {
     }
 
     /** Nama tim: tebal kalau menang, redup kalau kalah, miring kalau belum ditentukan. */
+    private JLabel namaTim(Laga laga, String tim) {
+        if (!turnamen.isTimTerdaftar(tim)) {
