@@ -382,3 +382,6 @@ class DetailLomba extends PanelGulir {
         }
         isi.add(jarak(8));
         isi.add(kiri(Tema.redup("Urut dari laga pertama. M = menang, S = seri, K = kalah.")));
+
+        isi.add(jarak(26));
+        isi.add(judulBagian("Roster"));
