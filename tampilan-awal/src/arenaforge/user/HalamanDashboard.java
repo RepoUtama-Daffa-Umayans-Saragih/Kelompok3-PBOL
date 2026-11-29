@@ -300,6 +300,8 @@ class HalamanDashboard extends PanelGulir {
         blok.add(jarak(10));
         blok.add(jalur(t));
         // Catatan: bagian laga berikutnya dihilangkan dari dalam card
+        Tombol detail = new Tombol("Lihat detail", Tombol.Jenis.KEDUA);
+        detail.getAccessibleContext().setAccessibleName("Lihat detail " + t.getNama());
         return kiri(blok);
     }
 }
