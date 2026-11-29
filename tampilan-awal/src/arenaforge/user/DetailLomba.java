@@ -407,3 +407,6 @@ class DetailLomba extends PanelGulir {
             isi.add(kiri(tabel));
         }
         return isi;
+    }
+
+    private static JLabel nilai(String teks) {
