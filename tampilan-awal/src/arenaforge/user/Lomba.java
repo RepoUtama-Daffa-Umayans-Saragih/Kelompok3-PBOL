@@ -30,4 +30,7 @@ public record Lomba(String kode, String nama, String game, int kuota, int terdaf
             return inti + (inti == 1 ? " pemain (solo)" : " pemain inti, tanpa cadangan");
         }
         return inti + " inti + " + cadangan + " cadangan (cadangan " + (cadanganWajib ? "wajib" : "tidak wajib") + ")";
+    }
+
+    /** Salinan dengan jumlah peserta terdaftar yang baru. */
 }
