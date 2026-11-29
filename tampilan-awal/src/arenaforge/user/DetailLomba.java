@@ -274,3 +274,5 @@ class DetailLomba extends PanelGulir {
         if (tim.equals(pemenang)) {
             return Tema.label(tim, Font.BOLD, 13f);
         }
+        return pemenang != null ? Tema.redup(tim) : Tema.label(tim, Font.PLAIN, 13f);
+    }
