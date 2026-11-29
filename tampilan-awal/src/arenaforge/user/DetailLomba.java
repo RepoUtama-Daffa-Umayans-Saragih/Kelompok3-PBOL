@@ -62,3 +62,6 @@ class DetailLomba extends PanelGulir {
         halaman.setBackground(Tema.HITAM);
         halaman.setBorder(Tema.padding(20, 32, 36, 32));
         add(halaman, BorderLayout.CENTER);
+
+        Tombol btnKembali = new Tombol("Kembali ke Dashboard", Tombol.Jenis.KEDUA);
+        btnKembali.addActionListener(e -> kembali.run());
