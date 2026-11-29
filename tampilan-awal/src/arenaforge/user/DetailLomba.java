@@ -464,3 +464,5 @@ class DetailLomba extends PanelGulir {
             @Override
             public Dimension getPreferredSize() {
                 return new Dimension(super.getPreferredSize().width,
+                        tabel.getTableHeader().getPreferredSize().height + tabel.getRowCount() * tabel.getRowHeight());
+            }
