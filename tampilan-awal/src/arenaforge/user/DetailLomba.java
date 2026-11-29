@@ -178,3 +178,5 @@ class DetailLomba extends PanelGulir {
             isi.add(kosong("Bagan knockout belum dibuat.", turnamen.getFormatLomba().equals(Lomba.KNOCKOUT)
                     ? "Bagan muncul setelah penyelenggara mengundi peserta."
                     : "Bagan muncul setelah fase grup selesai."));
+        } else {
+            isi.add(jarak(4));
