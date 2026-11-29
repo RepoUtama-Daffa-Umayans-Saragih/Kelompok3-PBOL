@@ -234,3 +234,5 @@ class HalamanBuatTim extends PanelGulir {
     private void galat(String teks, JComponent isian) {
         wadahPesan.removeAll();
         wadahPesan.add(new TeksBungkus(teks, 13f, Tema.MERAH), BorderLayout.CENTER);
+        wadahPesan.revalidate();
+        wadahPesan.repaint();
