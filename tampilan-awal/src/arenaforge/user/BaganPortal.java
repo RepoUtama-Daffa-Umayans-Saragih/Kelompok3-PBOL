@@ -29,3 +29,6 @@ class BaganPortal extends JComponent {
 
     private final Turnamen turnamen;
     private final List<String> fase;
+
+    BaganPortal(Turnamen turnamen) {
+        this.turnamen = turnamen;
