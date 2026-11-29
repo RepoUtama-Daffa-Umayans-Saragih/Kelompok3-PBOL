@@ -136,3 +136,5 @@ class BaganPortal extends JComponent {
         String s = skor == null ? "-" : String.valueOf(skor);
         g.setFont(Tema.font(Font.BOLD, 14f));
         g.setColor(menang ? Tema.TEKS : Tema.TEKS_REDUP);
+        g.drawString(s, x + LEBAR_KOTAK - 16 - g.getFontMetrics().stringWidth(s) / 2, yTeks);
+    }
