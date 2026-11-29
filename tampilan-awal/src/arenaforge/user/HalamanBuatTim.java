@@ -87,3 +87,5 @@ class HalamanBuatTim extends PanelGulir {
         Formulir dasar = new Formulir()
                 .tambah("Nama tim", tfNamaTim)
                 .tambah("Role kamu (" + namaPlayer + ")", cbRoleSaya);
+        dasar.setMaximumSize(new Dimension(560, dasar.getPreferredSize().height));
+        wadahForm.add(kiri(dasar));
