@@ -172,3 +172,5 @@ class DetailLomba extends PanelGulir {
         if (turnamen.getFormatLomba().equals(Lomba.LIGA)) {
             isi.add(jarak(8));
             isi.add(kosong("Lomba ini memakai format liga, jadi tidak ada bracket.",
+                    "Juara ditentukan dari klasemen akhir. Lihat tab Klasemen."));
+        } else if (turnamen.faseKnockout().isEmpty()) {
