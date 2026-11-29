@@ -292,3 +292,6 @@ class DetailLomba extends PanelGulir {
             Collections.swap(grup, 0, grup.indexOf(grupSaya));
             Collections.sort(grup.subList(1, grup.size()));
         }
+
+        List<String> knockout = turnamen.faseKnockout();
+        String faseLanjut = knockout.isEmpty() ? "babak berikutnya" : knockout.get(0);
