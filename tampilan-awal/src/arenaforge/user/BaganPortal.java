@@ -16,3 +16,5 @@ import javax.swing.JComponent;
  * Bagan knockout untuk Portal Player, digambar sendiri dengan gaya yang sama seperti BaganGugur milik panitia.
  * Satu kolom per fase; pemenang laga ke-i bertemu di laga ke-(i/2) fase berikutnya.
  * Laga timmu diberi bingkai merah, jalur kemenangan timmu digambar dengan garis merah tebal.
+ */
+class BaganPortal extends JComponent {
