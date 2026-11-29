@@ -352,3 +352,5 @@ class DetailLomba extends PanelGulir {
                                 + posisi.getPoin() + " poin dari " + posisi.getMain() + " laga"))
                 .tambah("Rekor semua fase", nilai(hitung(performa, "M") + " menang, " + hitung(performa, "S")
                         + " seri, " + hitung(performa, "K") + " kalah"))
+                .tambah("Laga berikutnya", nilai(berikut == null ? "Belum ada jadwal"
+                        : "vs " + berikut.lawan(tim) + ", " + namaFase(berikut) + ", "
