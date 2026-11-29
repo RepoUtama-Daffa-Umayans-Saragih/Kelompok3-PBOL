@@ -403,3 +403,5 @@ class DetailLomba extends PanelGulir {
             int sorot = barisSaya;
             roster.setSorot(baris -> baris == sorot);
             JPanel tabel = tabelPas(roster);
+            tabel.setMaximumSize(new Dimension(520, tabel.getPreferredSize().height));
+            isi.add(kiri(tabel));
