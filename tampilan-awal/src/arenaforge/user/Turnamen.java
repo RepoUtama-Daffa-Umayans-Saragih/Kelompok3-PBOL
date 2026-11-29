@@ -146,7 +146,7 @@ public class Turnamen {
     /** Indeks tahapan tempat tim si player berada sekarang (0 = fase grup, -1 = belum mulai). */
     public int tahapSekarang() {
         List<String> knockout = faseKnockout();
-        int tahap = 0;
+        int tahap = grupDari(timSaya) == null ? -1 : 0;
         for (int i = 0; i < knockout.size(); i++) {
             for (Laga laga : lagaFase(knockout.get(i))) {
                 if (laga.melibatkan(timSaya)) {
