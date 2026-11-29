@@ -90,3 +90,5 @@ class BaganPortal extends JComponent {
                     g.setStroke(new BasicStroke(jalurSaya ? 3f : 2f));
                     g.drawLine(xAkhir, pusatY(k, i), xTengah, pusatY(k, i));
                     g.drawLine(xTengah, pusatY(k, i), xTengah, yTujuan);
+                    g.drawLine(xTengah, yTujuan, xAkhir + JARAK_KOLOM, yTujuan);
+                }
