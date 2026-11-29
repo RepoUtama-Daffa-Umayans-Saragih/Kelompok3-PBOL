@@ -70,3 +70,5 @@ class DetailLomba extends PanelGulir {
         JPanel barisJudul = new JPanel();
         barisJudul.setLayout(new BoxLayout(barisJudul, BoxLayout.X_AXIS));
         barisJudul.setOpaque(false);
+        JLabel judul = Tema.label(turnamen.getNama(), Font.BOLD, 26f);
+        judul.setAlignmentY(0.5f);
