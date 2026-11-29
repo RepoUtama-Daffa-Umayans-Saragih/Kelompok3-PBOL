@@ -99,3 +99,6 @@ class DetailLomba extends PanelGulir {
 
         pasangEsc(kembali);
         bukaTab(TAB_JADWAL);
+    }
+
+    // ---------------- Tab ----------------
