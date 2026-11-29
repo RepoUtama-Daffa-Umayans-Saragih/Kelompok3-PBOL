@@ -111,3 +111,5 @@ class BaganPortal extends JComponent {
 
         gambarBaris(g, laga, laga.timA(), laga.skorA(), x, y + TINGGI_WAKTU);
         gambarBaris(g, laga, laga.timB(), laga.skorB(), x, y + TINGGI_WAKTU + TINGGI_BARIS);
+        g.setColor(Tema.GARIS);
+        g.setStroke(new BasicStroke(1f));
