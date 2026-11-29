@@ -50,3 +50,5 @@ class BaganPortal extends JComponent {
     public Dimension getPreferredSize() {
         if (fase.isEmpty()) {
             return new Dimension(200, 60);
+        }
+        int kolom = fase.size();
