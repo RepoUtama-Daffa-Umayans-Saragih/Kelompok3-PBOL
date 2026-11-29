@@ -119,6 +119,8 @@ public class Turnamen {
      * Rencana tahapan untuk lomba yang belum punya jadwal (mis. "Fase Grup", "Knockout"),
      * dipakai sampai penyelenggara menyusun pertandingan.
      */
+    public void setTahapanAwal(List<String> tahapanAwal) {
+        this.tahapanAwal = List.copyOf(tahapanAwal);
     /** Tahapan turnamen dari awal sampai akhir: fase grup, lalu fase knockout. */
     public List<String> tahapan() {
         List<String> daftar = new ArrayList<>();
