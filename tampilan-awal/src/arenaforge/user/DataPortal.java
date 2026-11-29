@@ -81,6 +81,7 @@ public final class DataPortal {
         }
         DIIKUTI.add(t);
         LOMBA.set(LOMBA.indexOf(terbaru), terbaru.denganTerdaftar(terbaru.terdaftar() + 1));
+        return null;
     }
 
     public static boolean sudahDiikuti(Lomba lomba) {
