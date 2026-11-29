@@ -149,3 +149,6 @@ class DetailLomba extends PanelGulir {
         Tombol timku = tombolSegmen("Laga timku");
         Tombol semua = tombolSegmen("Semua laga");
         timku.addActionListener(e -> isiJadwal(daftar, true, timku, semua));
+        semua.addActionListener(e -> isiJadwal(daftar, false, timku, semua));
+
+        JPanel kepala = new JPanel(new BorderLayout());
