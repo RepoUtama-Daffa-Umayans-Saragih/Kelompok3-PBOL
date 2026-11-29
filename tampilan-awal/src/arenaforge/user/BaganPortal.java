@@ -118,3 +118,5 @@ class BaganPortal extends JComponent {
 
     private void gambarBaris(Graphics2D g, Laga laga, String tim, Integer skor, int x, int y) {
         boolean pasti = turnamen.isTimTerdaftar(tim);
+        String pemenang = laga.pemenang();
+        boolean menang = tim.equals(pemenang);
