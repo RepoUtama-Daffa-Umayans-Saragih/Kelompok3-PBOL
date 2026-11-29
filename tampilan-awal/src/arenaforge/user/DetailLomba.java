@@ -121,3 +121,6 @@ class DetailLomba extends PanelGulir {
         }
         baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, baris.getPreferredSize().height));
         return baris;
+    }
+
+    private void bukaTab(String nama) {
