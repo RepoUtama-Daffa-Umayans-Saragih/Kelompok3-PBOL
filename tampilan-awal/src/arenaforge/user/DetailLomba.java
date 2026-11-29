@@ -304,3 +304,6 @@ class DetailLomba extends PanelGulir {
             isi.add(kartuKlasemen(g, g.equals(grupSaya)));
         }
         return isi;
+    }
+
+    private Kartu kartuKlasemen(String grup, boolean grupSaya) {
