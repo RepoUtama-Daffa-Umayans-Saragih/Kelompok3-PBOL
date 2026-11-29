@@ -93,6 +93,8 @@ class HalamanBuatLomba extends PanelGulir {
             pesan = "Nama lomba minimal 3 huruf.";
         } else if (DataPortal.namaLombaDipakai(nama)) {
             pesan = "Nama \"" + nama + "\" sudah dipakai lomba lain. Pakai nama lain.";
+        } else if ((Integer) cbInti.getSelectedItem() + (Integer) cbCadangan.getSelectedItem() > Lomba.MAKS_PEMAIN) {
+            pesan = "Total pemain per tim (inti + cadangan) maksimal " + Lomba.MAKS_PEMAIN + ". Kurangi inti atau cadangan.";
         }
         if (pesan != null) {
             tampilkanPesan(pesan, true);
