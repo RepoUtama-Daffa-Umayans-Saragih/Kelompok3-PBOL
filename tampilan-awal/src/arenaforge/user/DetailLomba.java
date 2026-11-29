@@ -336,3 +336,6 @@ class DetailLomba extends PanelGulir {
     }
 
     // ---------------- Tab Status Tim ----------------
+
+    private JPanel tabStatus() {
+        JPanel isi = kolom();
