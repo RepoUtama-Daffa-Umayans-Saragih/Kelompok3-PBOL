@@ -164,6 +164,8 @@ class HalamanBuatLomba extends PanelGulir {
         if (game != null) {
             cbInti.setSelectedItem(game.getInti());
             cbCadangan.setSelectedItem(game.getCadangan());
+        }
+    }
     private void tampilkanPesan(String teks, boolean galat) {
         wadahPesan.removeAll();
         wadahPesan.add(new TeksBungkus(teks, 13f, galat ? Tema.MERAH : Tema.TEKS), BorderLayout.CENTER);
