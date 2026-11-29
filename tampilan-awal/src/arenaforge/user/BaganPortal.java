@@ -48,3 +48,5 @@ class BaganPortal extends JComponent {
 
     @Override
     public Dimension getPreferredSize() {
+        if (fase.isEmpty()) {
+            return new Dimension(200, 60);
