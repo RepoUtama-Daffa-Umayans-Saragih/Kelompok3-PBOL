@@ -184,3 +184,5 @@ class DetailLomba extends PanelGulir {
             isi.add(jarak(10));
             isi.add(kiri(new BaganPortal(turnamen)));
         }
+        return isi;
+    }
