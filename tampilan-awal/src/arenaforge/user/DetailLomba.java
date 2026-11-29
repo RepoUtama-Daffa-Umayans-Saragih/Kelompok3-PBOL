@@ -105,3 +105,5 @@ class DetailLomba extends PanelGulir {
 
     private JPanel buatBarisTab() {
         JPanel baris = new JPanel();
+        baris.setLayout(new BoxLayout(baris, BoxLayout.X_AXIS));
+        baris.setOpaque(false);
