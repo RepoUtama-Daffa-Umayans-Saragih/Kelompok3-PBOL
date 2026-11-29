@@ -439,3 +439,6 @@ class DetailLomba extends PanelGulir {
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
         p.setOpaque(false);
         return p;
+    }
+
+    private static JComponent garis() {
