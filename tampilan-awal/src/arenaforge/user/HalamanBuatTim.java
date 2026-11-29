@@ -249,3 +249,5 @@ class HalamanBuatTim extends PanelGulir {
             public void actionPerformed(ActionEvent e) {
                 kembali.run();
             }
+        });
+    }
