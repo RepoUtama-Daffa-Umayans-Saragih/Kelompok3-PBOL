@@ -240,3 +240,6 @@ class HalamanBuatTim extends PanelGulir {
             isian.requestFocusInWindow();
         }
     }
+
+    /** Tombol Esc kembali ke halaman Ikut lomba. */
+    private void pasangEsc(Runnable kembali) {
