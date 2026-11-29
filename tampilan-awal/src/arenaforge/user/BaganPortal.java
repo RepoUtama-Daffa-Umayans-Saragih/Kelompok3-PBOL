@@ -73,3 +73,5 @@ class BaganPortal extends JComponent {
 
         String timSaya = turnamen.getTimSaya();
         for (int k = 0; k < fase.size(); k++) {
+            List<Laga> laga = turnamen.lagaFase(fase.get(k));
+            int x = PINGGIR + k * (LEBAR_KOTAK + JARAK_KOLOM);
