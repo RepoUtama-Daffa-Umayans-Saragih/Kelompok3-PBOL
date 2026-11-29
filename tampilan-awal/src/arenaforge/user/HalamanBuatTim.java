@@ -35,3 +35,5 @@ import javax.swing.KeyStroke;
 
 /**
  * Halaman buat tim, dibuka dari Ikut lomba setelah kode cocok.
+ * Jumlah pemain inti dan cadangan mengikuti aturan pembuat lomba. Inti selalu wajib lengkap,
+ * cadangan wajib hanya kalau pembuat lomba memilih "cadangan wajib".
