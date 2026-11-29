@@ -227,3 +227,5 @@ class HalamanBuatTim extends PanelGulir {
         wadahForm.add(kiri(panel));
         wadahForm.revalidate();
         wadahForm.repaint();
+        btnDashboard.requestFocusInWindow();
+    }
