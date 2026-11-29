@@ -181,3 +181,5 @@ class HalamanBuatTim extends PanelGulir {
             String nick = nickCadangan.get(i).getText().trim();
             if (nick.isEmpty()) {
                 if (lomba.cadanganWajib()) {
+                    galat("Nickname cadangan ke-" + (i + 1) + " wajib diisi, karena lomba ini mewajibkan cadangan.",
+                            nickCadangan.get(i));
