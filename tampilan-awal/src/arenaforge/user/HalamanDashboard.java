@@ -272,8 +272,8 @@ class HalamanDashboard extends PanelGulir {
         kartu.setBorder(Tema.padding(16, 16, 16, 16));
         kartu.add(isi, BorderLayout.NORTH);
 
-        // Ukuran card dipersempit: lebar 290px, tinggi tetap rapi
-        Dimension ukuran = new Dimension(290, 220);
+        // Lebar card 290px; tinggi minimal 220px dan bertambah kalau satu game punya beberapa lomba
+        Dimension ukuran = new Dimension(290, Math.max(220, kartu.getPreferredSize().height));
         kartu.setPreferredSize(ukuran);
         kartu.setMinimumSize(ukuran);
         kartu.setMaximumSize(ukuran);
