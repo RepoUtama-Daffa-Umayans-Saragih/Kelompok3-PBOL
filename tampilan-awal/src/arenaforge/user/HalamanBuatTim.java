@@ -193,3 +193,6 @@ class HalamanBuatTim extends PanelGulir {
             }
             roster.add(new Anggota(nick, (String) roleCadangan.get(i).getSelectedItem(), false));
         }
+
+        String gagal = DataPortal.daftarkanTim(lomba, namaTim, (String) cbRoleSaya.getSelectedItem(), roster);
+        if (gagal != null) {
