@@ -144,6 +144,9 @@ public class PortalPlayer extends JPanel {
         });
     }
 
+    /** Lomba dengan laga terdekat di depan; lomba tanpa jadwal di belakang. */
+    }
+
     private static LocalDateTime waktuBerikutnya(Turnamen t) {
         Laga laga = t.lagaBerikutnya();
         return laga == null ? null : laga.waktu();
