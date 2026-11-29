@@ -96,3 +96,6 @@ class BaganPortal extends JComponent {
             }
         }
         g.dispose();
+    }
+
+    private void gambarKotak(Graphics2D g, Laga laga, int x, int y, boolean lagaSaya) {
