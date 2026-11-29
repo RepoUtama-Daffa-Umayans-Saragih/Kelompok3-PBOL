@@ -339,3 +339,5 @@ class DetailLomba extends PanelGulir {
 
     private JPanel tabStatus() {
         JPanel isi = kolom();
+        String tim = turnamen.getTimSaya();
+        List<String> performa = turnamen.performaTim();
