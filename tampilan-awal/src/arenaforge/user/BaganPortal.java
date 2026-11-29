@@ -52,3 +52,5 @@ class BaganPortal extends JComponent {
             return new Dimension(200, 60);
         }
         int kolom = fase.size();
+        int baris = turnamen.lagaFase(fase.get(0)).size();
+        int lebar = PINGGIR * 2 + kolom * LEBAR_KOTAK + (kolom - 1) * JARAK_KOLOM;
