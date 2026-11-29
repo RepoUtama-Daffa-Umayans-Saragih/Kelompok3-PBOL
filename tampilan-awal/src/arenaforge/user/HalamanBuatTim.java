@@ -159,3 +159,6 @@ class HalamanBuatTim extends PanelGulir {
             galat("Nama tim minimal 3 huruf.", tfNamaTim);
             return;
         }
+
+        List<Anggota> roster = new ArrayList<>();
+        roster.add(new Anggota(namaPlayer, (String) cbRoleSaya.getSelectedItem(), true));
