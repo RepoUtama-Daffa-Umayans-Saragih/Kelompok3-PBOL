@@ -209,3 +209,5 @@ class HalamanBuatTim extends PanelGulir {
         isi.add(kiri(Tema.redup("Tim terdaftar", Font.BOLD, 12f)));
         isi.add(jarak(4));
         isi.add(kiri(Tema.label(namaTim, Font.BOLD, 20f)));
+        isi.add(jarak(4));
+        isi.add(kiri(Tema.label(jumlahPemain + " pemain terdaftar di " + lomba.nama() + ".", Font.PLAIN, 13f)));
