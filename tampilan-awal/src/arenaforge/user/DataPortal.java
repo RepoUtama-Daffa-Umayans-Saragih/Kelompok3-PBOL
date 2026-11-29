@@ -56,6 +56,8 @@ public final class DataPortal {
      * Mengembalikan pesan kesalahan, atau null kalau berhasil.
      */
     public static String daftarkanTim(Lomba lomba, String namaTim, String roleSaya, List<Anggota> roster) {
+        Lomba terbaru = cariLomba(lomba.kode());
+        if (terbaru == null) {
     }
 
     public static boolean sudahDiikuti(Lomba lomba) {
