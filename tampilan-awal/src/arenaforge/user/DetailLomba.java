@@ -156,3 +156,5 @@ class DetailLomba extends PanelGulir {
         kepala.add(Tema.label("Jadwal", Font.BOLD, 17f), BorderLayout.WEST);
         JPanel segmen = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         segmen.setOpaque(false);
+        segmen.add(timku);
+        segmen.add(semua);
