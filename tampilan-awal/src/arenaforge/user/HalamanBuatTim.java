@@ -153,3 +153,5 @@ class HalamanBuatTim extends PanelGulir {
         String namaTim = tfNamaTim.getText().trim();
         if (namaTim.isEmpty()) {
             galat("Nama tim wajib diisi.", tfNamaTim);
+            return;
+        }
