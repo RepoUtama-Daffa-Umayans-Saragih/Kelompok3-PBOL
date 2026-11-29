@@ -142,3 +142,6 @@ class DetailLomba extends PanelGulir {
         Laga berikut = turnamen.lagaBerikutnya();
         isi.add(berikut != null
                 ? bannerLaga(berikut, "Laga berikutnya", namaFase(berikut))
+                : kosong("Belum ada laga berikutnya untuk timmu.", "Jadwal muncul setelah penyelenggara menyusunnya."));
+
+        // Pilihan "Laga timku" / "Semua laga"
