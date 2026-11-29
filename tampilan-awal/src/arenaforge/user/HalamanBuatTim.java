@@ -179,3 +179,5 @@ class HalamanBuatTim extends PanelGulir {
         }
         for (int i = 0; i < nickCadangan.size(); i++) {
             String nick = nickCadangan.get(i).getText().trim();
+            if (nick.isEmpty()) {
+                if (lomba.cadanganWajib()) {
