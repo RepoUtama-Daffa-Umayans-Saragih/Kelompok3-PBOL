@@ -142,3 +142,5 @@ class HalamanBuatTim extends PanelGulir {
             baris.setOpaque(false);
             baris.add(tf);
             baris.add(Box.createHorizontalStrut(10));
+            baris.add(cb);
+            form.tambah(jenis + " " + nomor, baris);
