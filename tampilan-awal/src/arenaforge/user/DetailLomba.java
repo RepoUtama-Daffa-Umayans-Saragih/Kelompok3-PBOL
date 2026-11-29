@@ -395,3 +395,5 @@ class DetailLomba extends PanelGulir {
             for (int i = 0; i < turnamen.getRoster().size(); i++) {
                 Anggota a = turnamen.getRoster().get(i);
                 boolean kamu = a.nickname().equals(namaPlayer);
+                roster.tambah(a.nickname() + (kamu ? " (kamu)" : ""), a.role(), a.inti() ? "Inti" : "Cadangan");
+                if (kamu) {
