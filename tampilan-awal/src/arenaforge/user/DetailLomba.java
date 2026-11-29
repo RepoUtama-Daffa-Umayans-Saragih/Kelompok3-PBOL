@@ -60,3 +60,5 @@ class DetailLomba extends PanelGulir {
         PanelGulir halaman = new PanelGulir(null);
         halaman.setLayout(new BoxLayout(halaman, BoxLayout.Y_AXIS));
         halaman.setBackground(Tema.HITAM);
+        halaman.setBorder(Tema.padding(20, 32, 36, 32));
+        add(halaman, BorderLayout.CENTER);
