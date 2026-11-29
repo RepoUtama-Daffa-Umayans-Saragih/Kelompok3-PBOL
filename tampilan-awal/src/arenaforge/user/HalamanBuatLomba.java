@@ -105,6 +105,7 @@ class HalamanBuatLomba extends PanelGulir {
         Game game = (Game) cbGame.getSelectedItem();
         Lomba baru = DataPortal.buatLomba(nama, game.getNama(), (Integer) cbKuota.getSelectedItem(),
                 (String) cbFormat.getSelectedItem(), (Integer) cbInti.getSelectedItem(),
+                (Integer) cbCadangan.getSelectedItem(), "Wajib".equals(cbWajib.getSelectedItem()));
         tfNama.setText("");
         tampilkanPesan(baru.nama() + " sudah dibuat. Bagikan kodenya ke peserta.", false);
         isiDaftarBuatan(baru);
