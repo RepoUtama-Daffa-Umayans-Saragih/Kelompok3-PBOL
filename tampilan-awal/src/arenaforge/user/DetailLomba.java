@@ -250,3 +250,5 @@ class DetailLomba extends PanelGulir {
         JLabel status = berikutnya ? Tema.label("Berikutnya", Font.BOLD, 12f)
                 : Tema.redup(laga.selesai() ? "Selesai" : "Belum main");
         if (berikutnya) {
+            status.setForeground(Tema.MERAH);
+        }
