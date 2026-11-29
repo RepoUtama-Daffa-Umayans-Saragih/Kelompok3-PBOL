@@ -166,6 +166,9 @@ class HalamanBuatLomba extends PanelGulir {
             cbCadangan.setSelectedItem(game.getCadangan());
         }
     }
+
+    private static Integer[] angka(int dari, int sampai) {
+        Integer[] hasil = new Integer[sampai - dari + 1];
     private void tampilkanPesan(String teks, boolean galat) {
         wadahPesan.removeAll();
         wadahPesan.add(new TeksBungkus(teks, 13f, galat ? Tema.MERAH : Tema.TEKS), BorderLayout.CENTER);
