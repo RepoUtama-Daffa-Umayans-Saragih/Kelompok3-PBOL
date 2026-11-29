@@ -212,3 +212,5 @@ class DetailLomba extends PanelGulir {
         }
 
         String bagianSebelumnya = null;
+        for (Laga laga : urutan) {
+            if (hanyaTimku && !laga.melibatkan(tim)) {
