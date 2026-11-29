@@ -171,3 +171,5 @@ class HalamanBuatTim extends PanelGulir {
                 galat("Nickname pemain inti ke-" + (i + 2) + " wajib diisi.", nickInti.get(i));
                 return;
             }
+            if (!dipakai.add(nick.toLowerCase(Locale.ROOT))) {
+                galat("Nickname " + nick + " dipakai lebih dari sekali. Setiap pemain harus berbeda.", nickInti.get(i));
