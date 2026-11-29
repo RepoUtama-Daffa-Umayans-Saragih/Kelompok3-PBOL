@@ -32,6 +32,8 @@ class HalamanBuatLomba extends PanelGulir {
     private final ComboGelap<Integer> cbKuota = new ComboGelap<>(new Integer[] {4, 8, 16});
     private final ComboGelap<String> cbFormat = new ComboGelap<>(Lomba.SEMUA_FORMAT);
     private final ComboGelap<Integer> cbInti = new ComboGelap<>(angka(1, Lomba.MAKS_PEMAIN));
+    private final ComboGelap<Integer> cbCadangan = new ComboGelap<>(angka(0, Lomba.MAKS_PEMAIN - 1));
+    private final ComboGelap<String> cbWajib = new ComboGelap<>(new String[] {"Tidak wajib", "Wajib"});
     private final JPanel wadahPesan = new JPanel(new BorderLayout());
     private final JPanel daftarBuatan = new JPanel();
 
