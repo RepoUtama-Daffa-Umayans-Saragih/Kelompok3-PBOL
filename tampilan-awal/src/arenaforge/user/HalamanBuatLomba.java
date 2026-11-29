@@ -30,6 +30,8 @@ class HalamanBuatLomba extends PanelGulir {
     private final JTextField tfNama = Isian.teks(24);
     private final ComboGelap<Game> cbGame = new ComboGelap<>(DataSementara.semuaGame());
     private final ComboGelap<Integer> cbKuota = new ComboGelap<>(new Integer[] {4, 8, 16});
+    private final ComboGelap<String> cbFormat = new ComboGelap<>(Lomba.SEMUA_FORMAT);
+    private final ComboGelap<Integer> cbInti = new ComboGelap<>(angka(1, Lomba.MAKS_PEMAIN));
     private final JPanel wadahPesan = new JPanel(new BorderLayout());
     private final JPanel daftarBuatan = new JPanel();
 
