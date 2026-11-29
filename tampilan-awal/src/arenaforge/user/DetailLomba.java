@@ -218,3 +218,5 @@ class DetailLomba extends PanelGulir {
             }
             String bagian = namaFase(laga);
             if (!bagian.equals(bagianSebelumnya)) {
+                daftar.add(jarak(bagianSebelumnya == null ? 0 : 12));
+                daftar.add(kiri(Tema.redup(bagian, Font.BOLD, 12f)));
