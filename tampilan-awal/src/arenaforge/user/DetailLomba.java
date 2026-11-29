@@ -186,3 +186,6 @@ class DetailLomba extends PanelGulir {
         }
         return isi;
     }
+
+    private static Tombol tombolSegmen(String teks) {
+        return new Tombol(teks, Tombol.Jenis.MENU) {
