@@ -89,3 +89,6 @@ class HalamanBuatTim extends PanelGulir {
                 .tambah("Role kamu (" + namaPlayer + ")", cbRoleSaya);
         dasar.setMaximumSize(new Dimension(560, dasar.getPreferredSize().height));
         wadahForm.add(kiri(dasar));
+
+        // Kamu sendiri sudah mengisi satu slot inti
+        if (lomba.inti() > 1) {
