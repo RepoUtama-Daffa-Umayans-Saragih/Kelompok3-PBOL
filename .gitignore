@@ -3,3 +3,6 @@ progress.md
 
 # Hasil build Maven
 target/
+
+# Hasil build IntelliJ
+out/
