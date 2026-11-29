@@ -302,3 +302,5 @@ class DetailLomba extends PanelGulir {
         for (String g : grup) {
             isi.add(jarak(16));
             isi.add(kartuKlasemen(g, g.equals(grupSaya)));
+        }
+        return isi;
