@@ -350,3 +350,5 @@ class DetailLomba extends PanelGulir {
                         : posisi.getMain() == 0 ? turnamen.grupDari(tim) + ", belum main"
                         : "Peringkat " + turnamen.peringkat(tim) + " di " + turnamen.grupDari(tim) + ", "
                                 + posisi.getPoin() + " poin dari " + posisi.getMain() + " laga"))
+                .tambah("Rekor semua fase", nilai(hitung(performa, "M") + " menang, " + hitung(performa, "S")
+                        + " seri, " + hitung(performa, "K") + " kalah"))
