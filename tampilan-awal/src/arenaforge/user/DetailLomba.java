@@ -245,3 +245,6 @@ class DetailLomba extends PanelGulir {
         tengah.add(lebar(laga.selesai()
                 ? Tema.label(laga.skorA() + " - " + laga.skorB(), Font.BOLD, 15f)
                 : Tema.redup("vs"), 64, SwingConstants.CENTER));
+        tengah.add(lebar(namaTim(laga, laga.timB()), 170, SwingConstants.LEFT));
+
+        JLabel status = berikutnya ? Tema.label("Berikutnya", Font.BOLD, 12f)
