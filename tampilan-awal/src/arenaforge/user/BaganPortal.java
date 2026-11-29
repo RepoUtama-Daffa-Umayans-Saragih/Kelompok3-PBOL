@@ -103,3 +103,6 @@ class BaganPortal extends JComponent {
         g.fillRoundRect(x, y, LEBAR_KOTAK, TINGGI_KOTAK, 10, 10);
         g.setColor(lagaSaya ? Tema.MERAH : Tema.MARUN);
         g.setStroke(new BasicStroke(lagaSaya ? 2f : 1f));
+        g.drawRoundRect(x, y, LEBAR_KOTAK, TINGGI_KOTAK, 10, 10);
+
+        g.setFont(Tema.font(Font.PLAIN, 11f));
