@@ -393,3 +393,5 @@ class DetailLomba extends PanelGulir {
                     .lebarKolom(0, 200).lebarKolom(1, 150).lebarKolom(2, 130);
             int barisSaya = -1;
             for (int i = 0; i < turnamen.getRoster().size(); i++) {
+                Anggota a = turnamen.getRoster().get(i);
+                boolean kamu = a.nickname().equals(namaPlayer);
