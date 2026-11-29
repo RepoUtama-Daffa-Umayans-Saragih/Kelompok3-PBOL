@@ -316,3 +316,5 @@ class DetailLomba extends PanelGulir {
         int barisSaya = -1;
         for (int i = 0; i < klasemen.size(); i++) {
             BarisKlasemen b = klasemen.get(i);
+            boolean zonaLolos = i < turnamen.getLolosPerGrup();
+            String ket = zonaLolos ? (grupSelesai ? "Lolos" : "Zona lolos") : (grupSelesai ? "Tersingkir" : "");
