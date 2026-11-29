@@ -50,6 +50,7 @@ class HalamanBuatLomba extends PanelGulir {
         cbGame.addActionListener(e -> isiRosterBawaan());
         // Event: tanpa cadangan, pilihan wajib/tidak wajib tidak berlaku
         cbCadangan.addActionListener(e -> cbWajib.setEnabled((Integer) cbCadangan.getSelectedItem() > 0));
+        isiRosterBawaan();
 
         Formulir form = new Formulir()
                 .tambah("Nama lomba", tfNama)
