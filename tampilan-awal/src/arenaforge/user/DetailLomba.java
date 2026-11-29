@@ -7,3 +7,6 @@ import static arenaforge.user.PortalPlayer.judulBagian;
 import static arenaforge.user.PortalPlayer.kiri;
 import static arenaforge.user.PortalPlayer.kosong;
 import static arenaforge.user.PortalPlayer.lencanaStatus;
+import static arenaforge.user.PortalPlayer.namaFase;
+
+import arenaforge.Tema;
