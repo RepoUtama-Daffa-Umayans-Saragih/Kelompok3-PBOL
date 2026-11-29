@@ -46,7 +46,8 @@ class HalamanDashboard extends PanelGulir {
     private record AgendaLaga(Turnamen turnamen, Laga laga) {
     }
 
-    HalamanDashboard(String namaPlayer, List<Turnamen> daftarTurnamen, Runnable bukaIkutLomba) {
+    HalamanDashboard(String namaPlayer, List<Turnamen> daftarTurnamen, Runnable bukaIkutLomba,
+                     Consumer<Turnamen> bukaDetail) {
         super(new BorderLayout());
         PanelGulir halaman = PortalPlayer.halaman("Game dan lomba yang kamu ikuti",
                 "Halo, " + namaPlayer + ". Ini semua game dan lomba yang sedang kamu ikuti.");
