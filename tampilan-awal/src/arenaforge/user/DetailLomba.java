@@ -268,3 +268,5 @@ class DetailLomba extends PanelGulir {
         if (!turnamen.isTimTerdaftar(tim)) {
             JLabel l = Tema.label(tim, Font.ITALIC, 13f);
             l.setForeground(Tema.TEKS_TBD);
+            return l;
+        }
