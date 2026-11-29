@@ -200,3 +200,5 @@ class DetailLomba extends PanelGulir {
         timku.setAktif(hanyaTimku);
         semua.setAktif(!hanyaTimku);
         daftar.removeAll();
+        String tim = turnamen.getTimSaya();
+        Laga berikut = turnamen.lagaBerikutnya();
