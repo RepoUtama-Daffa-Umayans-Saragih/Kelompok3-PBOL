@@ -361,3 +361,6 @@ class DetailLomba extends PanelGulir {
         isi.add(jarak(4));
         isi.add(kiri(Tema.redup(turnamen.getNama() + ", " + turnamen.getGame())));
         isi.add(jarak(10));
+        isi.add(kiri(fakta));
+
+        isi.add(jarak(26));
