@@ -412,3 +412,6 @@ class DetailLomba extends PanelGulir {
     private static JLabel nilai(String teks) {
         return Tema.label(teks, Font.BOLD, 13f);
     }
+
+    /** Kotak kecil M / S / K. Huruf tetap tertulis, jadi tidak bergantung pada warna saja. */
+    private static JLabel chipHasil(String hasil) {
