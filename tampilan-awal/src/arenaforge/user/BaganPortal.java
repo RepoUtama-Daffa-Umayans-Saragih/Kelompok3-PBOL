@@ -125,3 +125,5 @@ class BaganPortal extends JComponent {
         g.setFont(Tema.font(menang ? Font.BOLD : pasti ? Font.PLAIN : Font.ITALIC, 13f));
         FontMetrics fm = g.getFontMetrics();
         Color warna = menang ? Tema.TEKS : kalah || !pasti ? Tema.TEKS_TBD : Tema.TEKS;
+        g.setColor(warna);
+        int yTeks = y + (TINGGI_BARIS + fm.getAscent() - fm.getDescent()) / 2;
