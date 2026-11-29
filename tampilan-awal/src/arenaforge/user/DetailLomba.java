@@ -222,3 +222,5 @@ class DetailLomba extends PanelGulir {
                 daftar.add(kiri(Tema.redup(bagian, Font.BOLD, 12f)));
                 daftar.add(jarak(6));
                 bagianSebelumnya = bagian;
+            }
+            daftar.add(barisLaga(laga, laga == berikut, !hanyaTimku && laga.melibatkan(tim)));
