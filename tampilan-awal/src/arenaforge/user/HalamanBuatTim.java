@@ -12,3 +12,5 @@ import arenaforge.ui.Formulir;
 import arenaforge.ui.Isian;
 import arenaforge.ui.Kartu;
 import arenaforge.ui.PanelGulir;
+import arenaforge.ui.TeksBungkus;
+import arenaforge.ui.Tombol;
