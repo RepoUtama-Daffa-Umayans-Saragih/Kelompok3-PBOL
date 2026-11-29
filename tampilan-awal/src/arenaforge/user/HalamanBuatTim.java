@@ -14,3 +14,5 @@ import arenaforge.ui.Kartu;
 import arenaforge.ui.PanelGulir;
 import arenaforge.ui.TeksBungkus;
 import arenaforge.ui.Tombol;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
