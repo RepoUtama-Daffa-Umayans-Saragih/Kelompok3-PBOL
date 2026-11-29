@@ -202,3 +202,6 @@ class DetailLomba extends PanelGulir {
         daftar.removeAll();
         String tim = turnamen.getTimSaya();
         Laga berikut = turnamen.lagaBerikutnya();
+
+        List<Laga> urutan = new ArrayList<>();
+        for (String grup : turnamen.getNamaGrup()) {
