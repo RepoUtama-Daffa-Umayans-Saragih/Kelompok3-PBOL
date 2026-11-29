@@ -55,3 +55,6 @@ class DetailLomba extends PanelGulir {
     DetailLomba(Turnamen turnamen, String namaPlayer, Runnable kembali) {
         super(new BorderLayout());
         this.turnamen = turnamen;
+        this.namaPlayer = namaPlayer;
+
+        PanelGulir halaman = new PanelGulir(null);
