@@ -168,3 +168,5 @@ class DetailLomba extends PanelGulir {
         isiJadwal(daftar, true, timku, semua);
 
         isi.add(jarak(28));
+        isi.add(judulBagian("Bracket"));
+        if (turnamen.getFormatLomba().equals(Lomba.LIGA)) {
