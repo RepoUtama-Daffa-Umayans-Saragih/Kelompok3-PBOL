@@ -55,10 +55,8 @@ public class PortalPlayer extends JPanel {
     public PortalPlayer(String namaPlayer, List<Turnamen> daftarTurnamen) {
         super(new BorderLayout());
         this.namaPlayer = namaPlayer;
-        // Turnamen dengan laga terdekat tampil paling depan
-        this.daftarTurnamen = new ArrayList<>(daftarTurnamen);
-        this.daftarTurnamen.sort(Comparator.comparing(PortalPlayer::waktuBerikutnya,
-                Comparator.nullsLast(Comparator.naturalOrder())));
+        // Daftar asli dipakai langsung, jadi lomba yang baru didaftarkan ikut muncul
+        this.daftarTurnamen = daftarTurnamen;
 
         add(buatMenuSamping(), BorderLayout.WEST);
         add(area, BorderLayout.CENTER);
