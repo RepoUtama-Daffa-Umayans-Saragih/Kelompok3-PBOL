@@ -80,3 +80,5 @@ class BaganPortal extends JComponent {
             g.drawString(fase.get(k), x, 18);
 
             for (int i = 0; i < laga.size(); i++) {
+                Laga l = laga.get(i);
+                if (k + 1 < fase.size()) {
