@@ -92,3 +92,5 @@ class BaganPortal extends JComponent {
                     g.drawLine(xTengah, pusatY(k, i), xTengah, yTujuan);
                     g.drawLine(xTengah, yTujuan, xAkhir + JARAK_KOLOM, yTujuan);
                 }
+                gambarKotak(g, l, x, pusatY(k, i) - TINGGI_KOTAK / 2, l.melibatkan(timSaya));
+            }
