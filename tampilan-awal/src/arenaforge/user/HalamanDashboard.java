@@ -168,8 +168,8 @@ class HalamanDashboard extends PanelGulir {
         JLabel lblLaga = Tema.label(t.getTimSaya() + "  vs  " + lawan, Font.BOLD, 15f);
 
         // Keterangan turnamen, game, dan fase
-        JLabel lblDetail = Tema.redup(t.getNama() + " (" + t.getGame() + ") • " + namaFase(laga)
-                + " • Tim: " + t.getTimSaya() + " (" + t.getRoleSaya() + ")");
+        JLabel lblDetail = Tema.redup(t.getNama() + " (" + t.getGame() + "), " + namaFase(laga)
+                + ". Tim: " + t.getTimSaya() + " (" + t.getRoleSaya() + ")");
 
         baris.add(kiri(barisWaktu));
         baris.add(jarak(4));
