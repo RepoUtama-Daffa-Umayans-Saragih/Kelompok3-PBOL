@@ -220,3 +220,5 @@ class DetailLomba extends PanelGulir {
             if (!bagian.equals(bagianSebelumnya)) {
                 daftar.add(jarak(bagianSebelumnya == null ? 0 : 12));
                 daftar.add(kiri(Tema.redup(bagian, Font.BOLD, 12f)));
+                daftar.add(jarak(6));
+                bagianSebelumnya = bagian;
