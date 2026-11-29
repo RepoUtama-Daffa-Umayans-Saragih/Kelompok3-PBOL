@@ -77,6 +77,8 @@ public final class DataPortal {
         });
         t.setFormatLomba(terbaru.format());
         for (Anggota anggota : roster) {
+            t.tambahAnggota(anggota);
+        }
     }
 
     public static boolean sudahDiikuti(Lomba lomba) {
