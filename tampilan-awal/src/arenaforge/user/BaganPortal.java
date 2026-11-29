@@ -18,3 +18,5 @@ import javax.swing.JComponent;
  * Laga timmu diberi bingkai merah, jalur kemenangan timmu digambar dengan garis merah tebal.
  */
 class BaganPortal extends JComponent {
+    private static final int LEBAR_KOTAK = 210;
+    private static final int TINGGI_WAKTU = 20;
