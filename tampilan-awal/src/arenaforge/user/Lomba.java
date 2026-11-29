@@ -5,6 +5,8 @@ package arenaforge.user;
  * dan menu Buat lomba (lomba baru dari player).
  *
  * @param format        "Grup lalu knockout", "Knockout saja", atau "Liga"
+ * @param inti          jumlah pemain inti per tim, ditentukan pembuat lomba
+ * @param cadangan      jumlah cadangan per tim
  */
 public record Lomba(String kode, String nama, String game, int kuota, int terdaftar, String penyelenggara) {
 
