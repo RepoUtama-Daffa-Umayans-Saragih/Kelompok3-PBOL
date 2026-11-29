@@ -107,3 +107,5 @@ class DetailLomba extends PanelGulir {
         JPanel baris = new JPanel();
         baris.setLayout(new BoxLayout(baris, BoxLayout.X_AXIS));
         baris.setOpaque(false);
+        for (String nama : List.of(TAB_JADWAL, TAB_KLASEMEN, TAB_STATUS)) {
+            Tombol t = new Tombol(nama, Tombol.Jenis.MENU) {
