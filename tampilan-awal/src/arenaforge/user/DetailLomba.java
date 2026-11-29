@@ -423,3 +423,5 @@ class DetailLomba extends PanelGulir {
             case "S" -> Tema.MARUN;
             default -> Tema.ABU;
         };
+        chip.setBackground(latar);
+        if (hasil.equals("K")) {
