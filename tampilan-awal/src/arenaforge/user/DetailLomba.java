@@ -152,3 +152,5 @@ class DetailLomba extends PanelGulir {
         semua.addActionListener(e -> isiJadwal(daftar, false, timku, semua));
 
         JPanel kepala = new JPanel(new BorderLayout());
+        kepala.setOpaque(false);
+        kepala.add(Tema.label("Jadwal", Font.BOLD, 17f), BorderLayout.WEST);
