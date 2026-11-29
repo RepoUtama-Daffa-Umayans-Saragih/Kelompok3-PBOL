@@ -117,3 +117,5 @@ class DetailLomba extends PanelGulir {
             t.addActionListener(e -> bukaTab(nama));
             tab.put(nama, t);
             baris.add(t);
+            baris.add(Box.createHorizontalStrut(6));
+        }
