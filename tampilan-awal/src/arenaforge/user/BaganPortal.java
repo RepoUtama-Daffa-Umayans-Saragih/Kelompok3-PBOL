@@ -36,3 +36,5 @@ class BaganPortal extends JComponent {
         setOpaque(true);
         setBackground(Tema.HITAM);
         // Isi bagan juga tertulis sebagai teks di daftar jadwal di atasnya, jadi pembaca layar tetap mendapat infonya
+        setToolTipText("Bracket " + turnamen.getNama());
+    }
