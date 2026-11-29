@@ -26,3 +26,6 @@ class BaganPortal extends JComponent {
     private static final int JARAK_LAGA = 22;
     private static final int ATAS = 30;
     private static final int PINGGIR = 8;
+
+    private final Turnamen turnamen;
+    private final List<String> fase;
