@@ -7,6 +7,7 @@ package arenaforge.user;
  * @param format        "Grup lalu knockout", "Knockout saja", atau "Liga"
  * @param inti          jumlah pemain inti per tim, ditentukan pembuat lomba
  * @param cadangan      jumlah cadangan per tim
+ * @param cadanganWajib true kalau semua slot cadangan harus diisi saat membuat tim
  */
 public record Lomba(String kode, String nama, String game, int kuota, int terdaftar, String penyelenggara) {
 
