@@ -127,3 +127,5 @@ class HalamanBuatTim extends PanelGulir {
 
     /** Satu baris per pemain: label, kolom nickname, dan pilihan role. */
     private Formulir barisAnggota(String jenis, int nomorAwal, int nomorAkhir,
+                                  List<JTextField> nick, List<ComboGelap<String>> role) {
+        Formulir form = new Formulir();
