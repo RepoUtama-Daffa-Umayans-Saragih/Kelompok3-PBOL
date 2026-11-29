@@ -180,3 +180,5 @@ class DetailLomba extends PanelGulir {
                     : "Bagan muncul setelah fase grup selesai."));
         } else {
             isi.add(jarak(4));
+            isi.add(kiri(Tema.redup("Bingkai merah menandai laga timmu. Garis merah tebal adalah jalur kemenangan timmu.")));
+            isi.add(jarak(10));
