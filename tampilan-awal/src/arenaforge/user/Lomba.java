@@ -35,4 +35,5 @@ public record Lomba(String kode, String nama, String game, int kuota, int terdaf
     /** Salinan dengan jumlah peserta terdaftar yang baru. */
     Lomba denganTerdaftar(int jumlah) {
         return new Lomba(kode, nama, game, kuota, jumlah, penyelenggara, format, inti, cadangan, cadanganWajib);
+    }
 }
