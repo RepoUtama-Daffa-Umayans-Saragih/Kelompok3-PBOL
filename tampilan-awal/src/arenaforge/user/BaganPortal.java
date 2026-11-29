@@ -70,3 +70,6 @@ class BaganPortal extends JComponent {
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setColor(getBackground());
         g.fillRect(0, 0, getWidth(), getHeight());
+
+        String timSaya = turnamen.getTimSaya();
+        for (int k = 0; k < fase.size(); k++) {
