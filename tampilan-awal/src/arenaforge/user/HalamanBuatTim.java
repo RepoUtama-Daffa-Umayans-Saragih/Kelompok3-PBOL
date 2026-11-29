@@ -65,3 +65,5 @@ class HalamanBuatTim extends PanelGulir {
         this.cbRoleSaya = new ComboGelap<>(daftarRole.toArray(new String[0]));
 
         halaman = PortalPlayer.halaman("Buat tim untuk " + lomba.nama(),
+                lomba.game() + ", " + lomba.format() + ". Aturan tim dari penyelenggara: " + lomba.aturanRoster() + ".");
+        add(halaman, BorderLayout.CENTER);
