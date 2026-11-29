@@ -106,3 +106,5 @@ class HalamanBuatTim extends PanelGulir {
             wadahForm.add(jarak(4));
             wadahForm.add(kiri(Tema.redup(lomba.cadanganWajib()
                     ? "Penyelenggara mewajibkan " + lomba.cadangan() + " cadangan."
+                    : "Boleh diisi 0 sampai " + lomba.cadangan() + " cadangan.")));
+            wadahForm.add(jarak(6));
