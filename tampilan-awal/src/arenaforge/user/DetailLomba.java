@@ -410,3 +410,5 @@ class DetailLomba extends PanelGulir {
     }
 
     private static JLabel nilai(String teks) {
+        return Tema.label(teks, Font.BOLD, 13f);
+    }
