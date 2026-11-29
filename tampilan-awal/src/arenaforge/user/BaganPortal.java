@@ -115,3 +115,6 @@ class BaganPortal extends JComponent {
         g.setStroke(new BasicStroke(1f));
         g.drawLine(x + 1, y + TINGGI_WAKTU + TINGGI_BARIS, x + LEBAR_KOTAK - 1, y + TINGGI_WAKTU + TINGGI_BARIS);
     }
+
+    private void gambarBaris(Graphics2D g, Laga laga, String tim, Integer skor, int x, int y) {
+        boolean pasti = turnamen.isTimTerdaftar(tim);
