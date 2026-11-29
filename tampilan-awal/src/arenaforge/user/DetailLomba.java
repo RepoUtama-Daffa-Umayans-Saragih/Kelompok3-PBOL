@@ -140,3 +140,5 @@ class DetailLomba extends PanelGulir {
     private JPanel tabJadwal() {
         JPanel isi = kolom();
         Laga berikut = turnamen.lagaBerikutnya();
+        isi.add(berikut != null
+                ? bannerLaga(berikut, "Laga berikutnya", namaFase(berikut))
