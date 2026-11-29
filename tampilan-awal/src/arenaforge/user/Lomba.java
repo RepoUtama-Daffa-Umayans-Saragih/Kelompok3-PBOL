@@ -12,6 +12,9 @@ package arenaforge.user;
 public record Lomba(String kode, String nama, String game, int kuota, int terdaftar, String penyelenggara,
                     String format, int inti, int cadangan, boolean cadanganWajib) {
 
+    public static final String GRUP_KNOCKOUT = "Grup lalu knockout";
+    public static final String KNOCKOUT = "Knockout saja";
+
     public boolean penuh() {
         return terdaftar >= kuota;
     }
