@@ -234,3 +234,6 @@ class DetailLomba extends PanelGulir {
         }
         daftar.revalidate();
         daftar.repaint();
+    }
+
+    private Kartu barisLaga(Laga laga, boolean berikutnya, boolean tandaiTimku) {
