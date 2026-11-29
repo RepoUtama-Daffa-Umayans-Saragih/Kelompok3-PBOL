@@ -238,3 +238,5 @@ class HalamanBuatTim extends PanelGulir {
         wadahPesan.repaint();
         if (isian != null) {
             isian.requestFocusInWindow();
+        }
+    }
