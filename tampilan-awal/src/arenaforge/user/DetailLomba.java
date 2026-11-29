@@ -128,3 +128,5 @@ class DetailLomba extends PanelGulir {
         isiTab.removeAll();
         isiTab.add(switch (nama) {
             case TAB_KLASEMEN -> tabKlasemen();
+            case TAB_STATUS -> tabStatus();
+            default -> tabJadwal();
