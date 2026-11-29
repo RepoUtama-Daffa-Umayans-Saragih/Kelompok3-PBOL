@@ -300,3 +300,5 @@ class DetailLomba extends PanelGulir {
                 + ". M = menang, S = seri, K = kalah. Baris tebal adalah timmu.", 13f, Tema.TEKS_REDUP, 720)));
 
         for (String g : grup) {
+            isi.add(jarak(16));
+            isi.add(kartuKlasemen(g, g.equals(grupSaya)));
