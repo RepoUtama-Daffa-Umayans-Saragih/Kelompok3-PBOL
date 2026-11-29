@@ -147,3 +147,5 @@ class DetailLomba extends PanelGulir {
         // Pilihan "Laga timku" / "Semua laga"
         JPanel daftar = kolom();
         Tombol timku = tombolSegmen("Laga timku");
+        Tombol semua = tombolSegmen("Semua laga");
+        timku.addActionListener(e -> isiJadwal(daftar, true, timku, semua));
