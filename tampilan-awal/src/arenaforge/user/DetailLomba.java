@@ -272,3 +272,5 @@ class DetailLomba extends PanelGulir {
         }
         String pemenang = laga.pemenang();
         if (tim.equals(pemenang)) {
+            return Tema.label(tim, Font.BOLD, 13f);
+        }
