@@ -228,3 +228,5 @@ class DetailLomba extends PanelGulir {
         }
         if (urutan.isEmpty()) {
             daftar.add(kosong("Jadwal belum disusun.", "Pertandingan muncul di sini setelah penyelenggara menyusun jadwal."));
+        } else if (bagianSebelumnya == null) {
+            daftar.add(kosong("Belum ada laga untuk timmu di lomba ini.",
