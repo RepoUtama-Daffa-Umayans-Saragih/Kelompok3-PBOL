@@ -216,3 +216,5 @@ class DetailLomba extends PanelGulir {
             if (hanyaTimku && !laga.melibatkan(tim)) {
                 continue;
             }
+            String bagian = namaFase(laga);
+            if (!bagian.equals(bagianSebelumnya)) {
