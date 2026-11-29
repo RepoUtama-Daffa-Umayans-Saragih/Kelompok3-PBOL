@@ -372,3 +372,5 @@ class DetailLomba extends PanelGulir {
             JPanel chip = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
             chip.setOpaque(false);
             for (int i = 0; i < performa.size(); i++) {
+                if (i > 0) {
+                    chip.add(Box.createHorizontalStrut(6));
