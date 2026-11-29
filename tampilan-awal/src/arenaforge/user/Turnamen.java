@@ -136,6 +136,7 @@ public class Turnamen {
     public List<String> tahapan() {
         if (daftarLaga.isEmpty() && tahapanAwal != null) {
             return tahapanAwal;
+        }
         List<String> daftar = new ArrayList<>();
         daftar.add("Fase Grup");
         daftar.addAll(faseKnockout());
