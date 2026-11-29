@@ -70,3 +70,5 @@ class HalamanBuatTim extends PanelGulir {
 
         Tombol btnKembali = new Tombol("Kembali ke Ikut lomba", Tombol.Jenis.KEDUA);
         btnKembali.addActionListener(e -> kembali.run());
+        halaman.add(kiri(btnKembali), 0);
+        halaman.add(jarak(18), 1);
