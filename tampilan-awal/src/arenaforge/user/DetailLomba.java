@@ -480,3 +480,5 @@ class DetailLomba extends PanelGulir {
     /** Tombol Esc kembali ke Dashboard. */
     private void pasangEsc(Runnable kembali) {
         getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "kembali");
+        getActionMap().put("kembali", new AbstractAction() {
+            @Override
