@@ -60,3 +60,5 @@ class HalamanBuatTim extends PanelGulir {
         this.lomba = lomba;
         this.namaPlayer = namaPlayer;
         this.bukaDashboard = bukaDashboard;
+        Game game = DataSementara.cariGame(lomba.game());
+        this.daftarRole = game == null ? List.of("Pemain") : game.getRole();
