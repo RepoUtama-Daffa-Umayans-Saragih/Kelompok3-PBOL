@@ -280,3 +280,5 @@ class DetailLomba extends PanelGulir {
     // ---------------- Tab Klasemen ----------------
 
     private JPanel tabKlasemen() {
+        JPanel isi = kolom();
+        List<String> grup = new ArrayList<>(turnamen.getNamaGrup());
