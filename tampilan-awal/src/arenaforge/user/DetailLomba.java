@@ -96,3 +96,6 @@ class DetailLomba extends PanelGulir {
         halaman.add(jarak(22));
         isiTab.setOpaque(false);
         halaman.add(kiri(isiTab));
+
+        pasangEsc(kembali);
+        bukaTab(TAB_JADWAL);
