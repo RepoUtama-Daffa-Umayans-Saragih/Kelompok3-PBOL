@@ -92,3 +92,5 @@ class DetailLomba extends PanelGulir {
         halaman.add(jalur);
         halaman.add(jarak(22));
         halaman.add(kiri(buatBarisTab()));
+        halaman.add(kiri(garis()));
+        halaman.add(jarak(22));
