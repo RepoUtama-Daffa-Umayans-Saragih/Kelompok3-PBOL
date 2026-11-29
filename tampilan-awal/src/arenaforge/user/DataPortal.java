@@ -105,6 +105,8 @@ public final class DataPortal {
 
     /**
      * Membuat lomba baru milik player dengan kode unik, mis. "MLBB-7Q2K".
+     * Format dan aturan roster (inti, cadangan, cadangan wajib) ditentukan pembuat lomba.
+     */
         Game dipilih = DataSementara.cariGame(game);
         String awalan = dipilih == null ? "LOMBA" : dipilih.awalanKode();
         String kode;
