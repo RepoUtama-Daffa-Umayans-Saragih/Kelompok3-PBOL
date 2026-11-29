@@ -65,3 +65,6 @@ class DetailLomba extends PanelGulir {
 
         Tombol btnKembali = new Tombol("Kembali ke Dashboard", Tombol.Jenis.KEDUA);
         btnKembali.addActionListener(e -> kembali.run());
+
+        // Judul lomba dan lencana status sejajar di tengah secara vertikal
+        JPanel barisJudul = new JPanel();
