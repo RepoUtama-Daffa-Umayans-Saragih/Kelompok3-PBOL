@@ -297,3 +297,6 @@ class DetailLomba extends PanelGulir {
         String faseLanjut = knockout.isEmpty() ? "babak berikutnya" : knockout.get(0);
         isi.add(kiri(new TeksBungkus("Menang 3 poin, seri 1 poin. Urutan memakai poin, lalu selisih skor (+/-). "
                 + turnamen.getLolosPerGrup() + " tim teratas tiap grup lolos ke " + faseLanjut
+                + ". M = menang, S = seri, K = kalah. Baris tebal adalah timmu.", 13f, Tema.TEKS_REDUP, 720)));
+
+        for (String g : grup) {
