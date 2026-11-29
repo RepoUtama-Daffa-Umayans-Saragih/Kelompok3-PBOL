@@ -84,3 +84,5 @@ class BaganPortal extends JComponent {
                 if (k + 1 < fase.size()) {
                     boolean jalurSaya = timSaya.equals(l.pemenang());
                     int yTujuan = pusatY(k + 1, i / 2);
+                    int xAkhir = x + LEBAR_KOTAK;
+                    int xTengah = xAkhir + JARAK_KOLOM / 2;
