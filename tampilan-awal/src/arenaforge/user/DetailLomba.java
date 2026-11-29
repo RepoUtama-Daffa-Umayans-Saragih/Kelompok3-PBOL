@@ -343,3 +343,6 @@ class DetailLomba extends PanelGulir {
         List<String> performa = turnamen.performaTim();
         BarisKlasemen posisi = turnamen.barisKlasemen(tim);
         Laga berikut = turnamen.lagaBerikutnya();
+
+        Formulir fakta = new Formulir()
+                .tambah("Status", nilai(turnamen.statusTim()))
