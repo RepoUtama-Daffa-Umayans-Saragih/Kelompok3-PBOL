@@ -205,3 +205,5 @@ class HalamanBuatTim extends PanelGulir {
     private void tampilkanBerhasil(String namaTim, int jumlahPemain) {
         JPanel isi = new JPanel();
         isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
+        isi.setOpaque(false);
+        isi.add(kiri(Tema.redup("Tim terdaftar", Font.BOLD, 12f)));
