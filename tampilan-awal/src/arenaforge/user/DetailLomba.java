@@ -255,3 +255,5 @@ class DetailLomba extends PanelGulir {
 
         Kartu baris = new Kartu(new BorderLayout(12, 0))
                 .warna(tandaiTimku ? Tema.PERMUKAAN_TERANG : Tema.PERMUKAAN, tandaiTimku ? Tema.MERAH : null)
+                .lengkung(12);
+        baris.setBorder(Tema.padding(10, 16, 10, 16));
