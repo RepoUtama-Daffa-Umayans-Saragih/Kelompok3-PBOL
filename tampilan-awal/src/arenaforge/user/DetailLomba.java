@@ -86,3 +86,5 @@ class DetailLomba extends PanelGulir {
         halaman.add(jarak(18));
         halaman.add(kiri(barisJudul));
         halaman.add(jarak(6));
+        halaman.add(kiri(new TeksBungkus(turnamen.getGame() + ", " + turnamen.getTimSaya() + ", kamu sebagai "
+                + turnamen.getRoleSaya() + ". Format: " + turnamen.getFormat() + ".", 13f, Tema.TEKS_REDUP, 720)));
