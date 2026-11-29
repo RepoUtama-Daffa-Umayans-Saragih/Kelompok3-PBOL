@@ -48,6 +48,8 @@ class HalamanBuatLomba extends PanelGulir {
         tfNama.addActionListener(e -> buatLomba()); // Enter di kolom nama
         // Event: ganti game -> jumlah pemain ikut aturan bawaan game itu (masih bisa diubah)
         cbGame.addActionListener(e -> isiRosterBawaan());
+        // Event: tanpa cadangan, pilihan wajib/tidak wajib tidak berlaku
+        cbCadangan.addActionListener(e -> cbWajib.setEnabled((Integer) cbCadangan.getSelectedItem() > 0));
 
         Formulir form = new Formulir()
                 .tambah("Nama lomba", tfNama)
