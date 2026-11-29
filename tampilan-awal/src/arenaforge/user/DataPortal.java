@@ -52,6 +52,8 @@ public final class DataPortal {
     }
 
     /**
+     * Mendaftarkan tim player ke lomba. Lomba itu lalu muncul di Dashboard (jadwal menyusul dari panitia).
+     * Mengembalikan pesan kesalahan, atau null kalau berhasil.
     }
 
     public static boolean sudahDiikuti(Lomba lomba) {
