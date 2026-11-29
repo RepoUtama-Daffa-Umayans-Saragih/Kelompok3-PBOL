@@ -48,3 +48,5 @@ class HalamanBuatTim extends PanelGulir {
     private final ComboGelap<String> cbRoleSaya;
     private final List<JTextField> nickInti = new ArrayList<>();
     private final List<ComboGelap<String>> roleInti = new ArrayList<>();
+    private final List<JTextField> nickCadangan = new ArrayList<>();
+    private final List<ComboGelap<String>> roleCadangan = new ArrayList<>();
