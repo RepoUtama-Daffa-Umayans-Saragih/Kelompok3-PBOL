@@ -62,3 +62,6 @@ class HalamanBuatTim extends PanelGulir {
         this.bukaDashboard = bukaDashboard;
         Game game = DataSementara.cariGame(lomba.game());
         this.daftarRole = game == null ? List.of("Pemain") : game.getRole();
+        this.cbRoleSaya = new ComboGelap<>(daftarRole.toArray(new String[0]));
+
+        halaman = PortalPlayer.halaman("Buat tim untuk " + lomba.nama(),
