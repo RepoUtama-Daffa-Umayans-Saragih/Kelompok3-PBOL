@@ -164,3 +164,6 @@ class HalamanBuatTim extends PanelGulir {
         roster.add(new Anggota(namaPlayer, (String) cbRoleSaya.getSelectedItem(), true));
         Set<String> dipakai = new HashSet<>();
         dipakai.add(namaPlayer.toLowerCase(Locale.ROOT));
+
+        for (int i = 0; i < nickInti.size(); i++) {
+            String nick = nickInti.get(i).getText().trim();
