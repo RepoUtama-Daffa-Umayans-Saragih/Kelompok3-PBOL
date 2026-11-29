@@ -117,3 +117,6 @@ class HalamanBuatTim extends PanelGulir {
         JPanel barisTombol = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         barisTombol.setOpaque(false);
         barisTombol.add(btnDaftar);
+        barisTombol.setMaximumSize(new Dimension(Integer.MAX_VALUE, barisTombol.getPreferredSize().height));
+
+        wadahForm.add(jarak(22));
