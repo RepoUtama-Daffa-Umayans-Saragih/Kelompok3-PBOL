@@ -247,3 +247,5 @@ class HalamanBuatTim extends PanelGulir {
         getActionMap().put("kembali", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                kembali.run();
+            }
