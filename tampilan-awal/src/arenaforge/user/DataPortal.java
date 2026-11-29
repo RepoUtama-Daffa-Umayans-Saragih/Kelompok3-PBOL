@@ -66,6 +66,9 @@ public final class DataPortal {
         if (terbaru.penuh()) {
             return "Kuota " + terbaru.nama() + " baru saja penuh (" + terbaru.kuota() + " peserta).";
         }
+
+        Turnamen t = new Turnamen(terbaru.nama(), terbaru.game(),
+                terbaru.kuota() + " peserta, " + terbaru.format().toLowerCase(Locale.ROOT)
     }
 
     public static boolean sudahDiikuti(Lomba lomba) {
