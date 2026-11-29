@@ -24,6 +24,8 @@ public class Turnamen {
     private final Map<String, List<String>> grup = new LinkedHashMap<>();
     private final List<Laga> daftarLaga = new ArrayList<>();
     private final List<Anggota> roster = new ArrayList<>();
+    private List<String> tahapanAwal;
+    private String formatLomba = Lomba.GRUP_KNOCKOUT;
 
     public Turnamen(String nama, String game, String format, String timSaya, String roleSaya, int lolosPerGrup) {
         this.nama = nama;
@@ -113,18 +115,38 @@ public class Turnamen {
                 .toList();
     }
 
+    /**
+     * Rencana tahapan untuk lomba yang belum punya jadwal (mis. "Fase Grup", "Knockout"),
+     * dipakai sampai penyelenggara menyusun pertandingan.
+     */
+    public void setTahapanAwal(List<String> tahapanAwal) {
+        this.tahapanAwal = List.copyOf(tahapanAwal);
+    }
+
+    public void setFormatLomba(String formatLomba) {
+        this.formatLomba = formatLomba;
+    }
+
+    /** "Grup lalu knockout", "Knockout saja", atau "Liga". */
+    public String getFormatLomba() {
+        return formatLomba;
+    }
+
     /** Tahapan turnamen dari awal sampai akhir: fase grup, lalu fase knockout. */
     public List<String> tahapan() {
+        if (daftarLaga.isEmpty() && tahapanAwal != null) {
+            return tahapanAwal;
+        }
         List<String> daftar = new ArrayList<>();
         daftar.add("Fase Grup");
         daftar.addAll(faseKnockout());
         return daftar;
     }
 
-    /** Indeks tahapan tempat tim si player berada sekarang (0 = fase grup). */
+    /** Indeks tahapan tempat tim si player berada sekarang (0 = fase grup, -1 = belum mulai). */
     public int tahapSekarang() {
         List<String> knockout = faseKnockout();
-        int tahap = 0;
+        int tahap = grupDari(timSaya) == null ? -1 : 0;
         for (int i = 0; i < knockout.size(); i++) {
             for (Laga laga : lagaFase(knockout.get(i))) {
                 if (laga.melibatkan(timSaya)) {

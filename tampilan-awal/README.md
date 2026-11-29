@@ -29,7 +29,7 @@ Akun demo: panitia `admin` / `admin`, player `player` / `player`. Penonton masuk
 | `arenaforge.model` | Logika domain: `Game`, `Player`, `Team`, `Match` (abstract), `GroupMatch`, `KnockoutMatch`, `Tournament`, `Leaderboard`, `AturanTurnamenException` |
 | `arenaforge.halaman` | Halaman menu panitia/penonton (Dashboard, Game, Player, Team, Turnamen, Jadwal, Skor, Klasemen, Statistik) beserta dialog formulirnya |
 | `arenaforge.ui` | Komponen Swing buatan sendiri: `Tombol`, `Kartu`, `Lencana`, `JalurTurnamen`, `BaganGugur`, `TabelData`, `ComboGelap`, `Pesan`, dst. |
-| `arenaforge.user` | Portal Player (Dashboard, Jadwal, Ikut lomba, Buat lomba) dengan data contoh `DataPortal` |
+| `arenaforge.user` | Portal Player (Dashboard, Jadwal, Ikut lomba, Buat lomba), detail lomba (Jadwal & Bracket, Klasemen, Status Tim) dan Buat tim, dengan data contoh `DataPortal` |
 
 ## Konsep OOP yang dipakai
 

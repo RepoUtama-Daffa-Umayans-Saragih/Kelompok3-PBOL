@@ -55,10 +55,8 @@ public class PortalPlayer extends JPanel {
     public PortalPlayer(String namaPlayer, List<Turnamen> daftarTurnamen) {
         super(new BorderLayout());
         this.namaPlayer = namaPlayer;
-        // Turnamen dengan laga terdekat tampil paling depan
-        this.daftarTurnamen = new ArrayList<>(daftarTurnamen);
-        this.daftarTurnamen.sort(Comparator.comparing(PortalPlayer::waktuBerikutnya,
-                Comparator.nullsLast(Comparator.naturalOrder())));
+        // Daftar asli dipakai langsung, jadi lomba yang baru didaftarkan ikut muncul
+        this.daftarTurnamen = daftarTurnamen;
 
         add(buatMenuSamping(), BorderLayout.WEST);
         add(area, BorderLayout.CENTER);
@@ -114,13 +112,43 @@ public class PortalPlayer extends JPanel {
         menuAktif = nama;
         menu.forEach((judul, tombol) -> tombol.setAktif(judul.equals(nama)));
         JPanel isi = switch (nama) {
-            case JADWAL -> new HalamanJadwal(daftarTurnamen);
-            case IKUT_LOMBA -> new HalamanIkutLomba();
+            case JADWAL -> new HalamanJadwal(turnamenUrut());
+            case IKUT_LOMBA -> new HalamanIkutLomba(this::bukaBuatTim);
             case BUAT_LOMBA -> new HalamanBuatLomba();
-            default -> new HalamanDashboard(namaPlayer, daftarTurnamen, () -> bukaMenu(IKUT_LOMBA));
+            default -> new HalamanDashboard(namaPlayer, turnamenUrut(), () -> bukaMenu(IKUT_LOMBA), this::bukaDetail);
         };
+        tampilkan(isi);
+    }
+
+    /** Halaman lanjutan (detail lomba, buat tim). Menu induknya tetap ditandai di menu samping. */
+    private void bukaSubhalaman(String menuInduk, JPanel isi) {
+        menuAktif = null; // klik menu induk lagi akan memuat ulang halaman induknya
+        menu.forEach((judul, tombol) -> tombol.setAktif(judul.equals(menuInduk)));
+        tampilkan(isi);
+    }
+
+    void bukaDetail(Turnamen t) {
+        bukaSubhalaman(DASHBOARD, new DetailLomba(t, namaPlayer, () -> bukaMenu(DASHBOARD)));
+    }
+
+    void bukaBuatTim(Lomba lomba) {
+        bukaSubhalaman(IKUT_LOMBA, new HalamanBuatTim(lomba, namaPlayer,
+                () -> bukaMenu(IKUT_LOMBA), () -> bukaMenu(DASHBOARD)));
+    }
+
+    private void tampilkan(JPanel isi) {
         area.setViewportView(isi);
-        SwingUtilities.invokeLater(() -> area.getVerticalScrollBar().setValue(0));
+        SwingUtilities.invokeLater(() -> {
+            area.getVerticalScrollBar().setValue(0);
+            isi.requestFocusInWindow();
+        });
+    }
+
+    /** Lomba dengan laga terdekat di depan; lomba tanpa jadwal di belakang. */
+    private List<Turnamen> turnamenUrut() {
+        List<Turnamen> urut = new ArrayList<>(daftarTurnamen);
+        urut.sort(Comparator.comparing(PortalPlayer::waktuBerikutnya, Comparator.nullsLast(Comparator.naturalOrder())));
+        return urut;
     }
 
     private static LocalDateTime waktuBerikutnya(Turnamen t) {

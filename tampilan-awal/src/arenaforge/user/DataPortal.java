@@ -24,14 +24,19 @@ public final class DataPortal {
     private static final String HURUF_KODE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final SecureRandom ACAK = new SecureRandom();
 
-    private static final List<Turnamen> DIIKUTI = List.of(mlbbCup(), ffShowdown());
+    /** Lomba yang diikuti player. Bertambah saat player mendaftarkan tim lewat menu Ikut lomba. */
+    private static final List<Turnamen> DIIKUTI = new ArrayList<>(List.of(mlbbCup(), ffShowdown()));
 
     /** Semua lomba yang punya kode. Lomba dari menu Buat lomba ditambahkan ke sini. */
     private static final List<Lomba> LOMBA = new ArrayList<>(List.of(
-            new Lomba("MLBB-CUP26", "MLBB Cup 2026", "Mobile Legends", 16, 16, "Panitia ArenaForge"),
-            new Lomba("FF-SHOW26", "FF Showdown 2026", "Free Fire", 8, 8, "Panitia ArenaForge"),
-            new Lomba("LIGA-KAMPUS", "Liga Kampus MLBB", "Mobile Legends", 16, 9, "Panitia ArenaForge"),
-            new Lomba("TKN-RANKED", "Tekken Ranked Night", "Tekken", 8, 8, "Panitia ArenaForge")));
+            new Lomba("MLBB-CUP26", "MLBB Cup 2026", "Mobile Legends", 16, 16, "Panitia ArenaForge",
+                    Lomba.GRUP_KNOCKOUT, 5, 2, false),
+            new Lomba("FF-SHOW26", "FF Showdown 2026", "Free Fire", 8, 8, "Panitia ArenaForge",
+                    Lomba.GRUP_KNOCKOUT, 4, 2, false),
+            new Lomba("LIGA-KAMPUS", "Liga Kampus MLBB", "Mobile Legends", 16, 9, "Panitia ArenaForge",
+                    Lomba.LIGA, 5, 2, true),
+            new Lomba("TKN-RANKED", "Tekken Ranked Night", "Tekken", 8, 8, "Panitia ArenaForge",
+                    Lomba.KNOCKOUT, 1, 0, false)));
 
     private DataPortal() {
     }
@@ -44,6 +49,39 @@ public final class DataPortal {
     public static Lomba cariLomba(String kode) {
         String dicari = kode.trim().toUpperCase(Locale.ROOT);
         return LOMBA.stream().filter(lomba -> lomba.kode().equals(dicari)).findFirst().orElse(null);
+    }
+
+    /**
+     * Mendaftarkan tim player ke lomba. Lomba itu lalu muncul di Dashboard (jadwal menyusul dari panitia).
+     * Mengembalikan pesan kesalahan, atau null kalau berhasil.
+     */
+    public static String daftarkanTim(Lomba lomba, String namaTim, String roleSaya, List<Anggota> roster) {
+        Lomba terbaru = cariLomba(lomba.kode());
+        if (terbaru == null) {
+            return "Lomba " + lomba.nama() + " sudah tidak ada.";
+        }
+        if (sudahDiikuti(terbaru)) {
+            return "Kamu sudah terdaftar di " + terbaru.nama() + ".";
+        }
+        if (terbaru.penuh()) {
+            return "Kuota " + terbaru.nama() + " baru saja penuh (" + terbaru.kuota() + " peserta).";
+        }
+
+        Turnamen t = new Turnamen(terbaru.nama(), terbaru.game(),
+                terbaru.kuota() + " peserta, " + terbaru.format().toLowerCase(Locale.ROOT)
+                        + ", jadwal menyusul dari penyelenggara", namaTim.trim(), roleSaya, 2);
+        t.setTahapanAwal(switch (terbaru.format()) {
+            case Lomba.LIGA -> List.of("Liga");
+            case Lomba.KNOCKOUT -> List.of("Knockout");
+            default -> List.of("Fase Grup", "Knockout");
+        });
+        t.setFormatLomba(terbaru.format());
+        for (Anggota anggota : roster) {
+            t.tambahAnggota(anggota);
+        }
+        DIIKUTI.add(t);
+        LOMBA.set(LOMBA.indexOf(terbaru), terbaru.denganTerdaftar(terbaru.terdaftar() + 1));
+        return null;
     }
 
     public static boolean sudahDiikuti(Lomba lomba) {
@@ -65,8 +103,12 @@ public final class DataPortal {
         return hasil;
     }
 
-    /** Membuat lomba baru milik player dengan kode unik, mis. "MLBB-7Q2K". */
-    public static Lomba buatLomba(String nama, String game, int kuota) {
+    /**
+     * Membuat lomba baru milik player dengan kode unik, mis. "MLBB-7Q2K".
+     * Format dan aturan roster (inti, cadangan, cadangan wajib) ditentukan pembuat lomba.
+     */
+    public static Lomba buatLomba(String nama, String game, int kuota, String format,
+                                  int inti, int cadangan, boolean cadanganWajib) {
         Game dipilih = DataSementara.cariGame(game);
         String awalan = dipilih == null ? "LOMBA" : dipilih.awalanKode();
         String kode;
@@ -78,7 +120,8 @@ public final class DataPortal {
             kode = awalan + "-" + akhiran;
         } while (cariLomba(kode) != null);
 
-        Lomba lomba = new Lomba(kode, nama.trim(), game, kuota, 0, NAMA_PLAYER);
+        Lomba lomba = new Lomba(kode, nama.trim(), game, kuota, 0, NAMA_PLAYER, format,
+                inti, cadangan, cadangan > 0 && cadanganWajib);
         LOMBA.add(lomba);
         return lomba;
     }
