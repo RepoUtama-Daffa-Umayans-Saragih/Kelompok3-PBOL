@@ -399,3 +399,5 @@ class DetailLomba extends PanelGulir {
                 if (kamu) {
                     barisSaya = i;
                 }
+            }
+            int sorot = barisSaya;
