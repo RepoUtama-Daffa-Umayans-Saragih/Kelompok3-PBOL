@@ -417,3 +417,5 @@ class DetailLomba extends PanelGulir {
     private static JLabel chipHasil(String hasil) {
         JLabel chip = Tema.label(hasil, Font.BOLD, 13f);
         chip.setHorizontalAlignment(SwingConstants.CENTER);
+        chip.setOpaque(true);
+        Color latar = switch (hasil) {
