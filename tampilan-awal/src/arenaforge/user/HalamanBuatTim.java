@@ -135,3 +135,5 @@ class HalamanBuatTim extends PanelGulir {
             ComboGelap<String> cb = new ComboGelap<>(daftarRole.toArray(new String[0]));
             cb.getAccessibleContext().setAccessibleName("Role " + jenis.toLowerCase(Locale.ROOT) + " ke-" + nomor);
             tf.addActionListener(e -> daftarkan());
+            nick.add(tf);
+            role.add(cb);
