@@ -106,3 +106,5 @@ class BaganPortal extends JComponent {
         g.drawRoundRect(x, y, LEBAR_KOTAK, TINGGI_KOTAK, 10, 10);
 
         g.setFont(Tema.font(Font.PLAIN, 11f));
+        g.setColor(Tema.TEKS_REDUP);
+        g.drawString(PortalPlayer.WAKTU_PENDEK.format(laga.waktu()), x + 12, y + 15);
