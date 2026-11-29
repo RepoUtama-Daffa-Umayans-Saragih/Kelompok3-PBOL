@@ -196,3 +196,5 @@ class HalamanBuatTim extends PanelGulir {
 
         String gagal = DataPortal.daftarkanTim(lomba, namaTim, (String) cbRoleSaya.getSelectedItem(), roster);
         if (gagal != null) {
+            galat(gagal, null);
+            return;
