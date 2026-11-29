@@ -329,3 +329,5 @@ class DetailLomba extends PanelGulir {
 
         Kartu kartu = new Kartu(new BorderLayout(0, 10)).warna(Tema.PERMUKAAN, grupSaya ? Tema.MERAH : Tema.GARIS);
         kartu.setBorder(Tema.padding(14, 16, 14, 16));
+        kartu.add(Tema.label(grupSaya ? grup + " (grup timmu)" : grup, Font.BOLD, 15f), BorderLayout.NORTH);
+        kartu.add(tabelPas(tabel), BorderLayout.CENTER);
