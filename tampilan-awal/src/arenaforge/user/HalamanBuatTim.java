@@ -217,3 +217,6 @@ class HalamanBuatTim extends PanelGulir {
         isi.add(jarak(14));
         Tombol btnDashboard = new Tombol("Lihat di Dashboard", Tombol.Jenis.UTAMA);
         btnDashboard.addActionListener(e -> bukaDashboard.run());
+        isi.add(kiri(btnDashboard));
+
+        Kartu panel = new Kartu(new BorderLayout()).warna(Tema.PERMUKAAN, Tema.MARUN);
