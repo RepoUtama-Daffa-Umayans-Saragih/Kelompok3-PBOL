@@ -138,3 +138,5 @@ class DetailLomba extends PanelGulir {
     // ---------------- Tab Jadwal & Bracket ----------------
 
     private JPanel tabJadwal() {
+        JPanel isi = kolom();
+        Laga berikut = turnamen.lagaBerikutnya();
