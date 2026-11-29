@@ -9,7 +9,8 @@ package arenaforge.user;
  * @param cadangan      jumlah cadangan per tim
  * @param cadanganWajib true kalau semua slot cadangan harus diisi saat membuat tim
  */
-public record Lomba(String kode, String nama, String game, int kuota, int terdaftar, String penyelenggara) {
+public record Lomba(String kode, String nama, String game, int kuota, int terdaftar, String penyelenggara,
+                    String format, int inti, int cadangan, boolean cadanganWajib) {
 
     public boolean penuh() {
         return terdaftar >= kuota;
