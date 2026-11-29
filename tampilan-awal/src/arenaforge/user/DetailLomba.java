@@ -484,3 +484,5 @@ class DetailLomba extends PanelGulir {
             @Override
             public void actionPerformed(ActionEvent e) {
                 kembali.run();
+            }
+        });
