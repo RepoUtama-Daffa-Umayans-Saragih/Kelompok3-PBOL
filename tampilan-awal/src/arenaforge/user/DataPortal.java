@@ -103,8 +103,8 @@ public final class DataPortal {
         return hasil;
     }
 
-    /** Membuat lomba baru milik player dengan kode unik, mis. "MLBB-7Q2K". */
-    public static Lomba buatLomba(String nama, String game, int kuota) {
+    /**
+     * Membuat lomba baru milik player dengan kode unik, mis. "MLBB-7Q2K".
         Game dipilih = DataSementara.cariGame(game);
         String awalan = dipilih == null ? "LOMBA" : dipilih.awalanKode();
         String kode;
