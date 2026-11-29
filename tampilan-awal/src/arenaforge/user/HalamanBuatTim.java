@@ -100,3 +100,5 @@ class HalamanBuatTim extends PanelGulir {
             wadahForm.add(jarak(6));
             wadahForm.add(kiri(barisAnggota("Inti", 2, lomba.inti(), nickInti, roleInti)));
         }
+        if (lomba.cadangan() > 0) {
+            wadahForm.add(jarak(22));
