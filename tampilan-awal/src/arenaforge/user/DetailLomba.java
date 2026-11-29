@@ -111,3 +111,5 @@ class DetailLomba extends PanelGulir {
             Tombol t = new Tombol(nama, Tombol.Jenis.MENU) {
                 @Override
                 public Dimension getMaximumSize() {
+                    return getPreferredSize();
+                }
