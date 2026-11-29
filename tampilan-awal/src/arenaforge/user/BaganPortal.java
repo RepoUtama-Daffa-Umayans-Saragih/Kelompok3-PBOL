@@ -32,3 +32,5 @@ class BaganPortal extends JComponent {
 
     BaganPortal(Turnamen turnamen) {
         this.turnamen = turnamen;
+        this.fase = turnamen.faseKnockout();
+        setOpaque(true);
