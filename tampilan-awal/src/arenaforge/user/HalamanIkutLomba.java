@@ -30,6 +30,7 @@ class HalamanIkutLomba extends PanelGulir {
 
     HalamanIkutLomba(Consumer<Lomba> bukaBuatTim) {
         super(new BorderLayout());
+        this.bukaBuatTim = bukaBuatTim;
         PanelGulir halaman = PortalPlayer.halaman("Ikut lomba",
                 "Masukkan kode lomba dari panitia. Kalau kodenya cocok, kamu bisa lanjut membuat tim untuk lomba itu.");
         add(halaman, BorderLayout.CENTER);
