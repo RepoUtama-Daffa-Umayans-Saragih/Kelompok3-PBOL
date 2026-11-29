@@ -58,3 +58,5 @@ class DetailLomba extends PanelGulir {
         this.namaPlayer = namaPlayer;
 
         PanelGulir halaman = new PanelGulir(null);
+        halaman.setLayout(new BoxLayout(halaman, BoxLayout.Y_AXIS));
+        halaman.setBackground(Tema.HITAM);
