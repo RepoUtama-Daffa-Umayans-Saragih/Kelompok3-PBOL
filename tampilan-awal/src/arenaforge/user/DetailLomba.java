@@ -419,3 +419,5 @@ class DetailLomba extends PanelGulir {
         chip.setHorizontalAlignment(SwingConstants.CENTER);
         chip.setOpaque(true);
         Color latar = switch (hasil) {
+            case "M" -> Tema.MERAH_TUA;
+            case "S" -> Tema.MARUN;
