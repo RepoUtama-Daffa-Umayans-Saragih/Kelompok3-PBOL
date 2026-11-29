@@ -79,6 +79,8 @@ public final class DataPortal {
         for (Anggota anggota : roster) {
             t.tambahAnggota(anggota);
         }
+        DIIKUTI.add(t);
+        LOMBA.set(LOMBA.indexOf(terbaru), terbaru.denganTerdaftar(terbaru.terdaftar() + 1));
     }
 
     public static boolean sudahDiikuti(Lomba lomba) {
