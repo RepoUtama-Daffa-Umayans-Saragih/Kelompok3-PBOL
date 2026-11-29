@@ -131,3 +131,6 @@ class BaganPortal extends JComponent {
         while (fm.stringWidth(teks) > LEBAR_KOTAK - 48 && teks.length() > 3) {
             teks = teks.substring(0, teks.length() - 2) + "…";
         }
+        g.drawString(teks, x + 12, yTeks);
+
+        String s = skor == null ? "-" : String.valueOf(skor);
