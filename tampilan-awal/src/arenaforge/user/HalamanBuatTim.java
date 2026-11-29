@@ -56,3 +56,5 @@ class HalamanBuatTim extends PanelGulir {
     private final JPanel wadahPesan = new JPanel(new BorderLayout());
 
     HalamanBuatTim(Lomba lomba, String namaPlayer, Runnable kembali, Runnable bukaDashboard) {
+        super(new BorderLayout());
+        this.lomba = lomba;
