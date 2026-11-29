@@ -183,3 +183,5 @@ class HalamanBuatTim extends PanelGulir {
                 if (lomba.cadanganWajib()) {
                     galat("Nickname cadangan ke-" + (i + 1) + " wajib diisi, karena lomba ini mewajibkan cadangan.",
                             nickCadangan.get(i));
+                    return;
+                }
