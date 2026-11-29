@@ -140,3 +140,5 @@ class HalamanBuatTim extends PanelGulir {
 
             JPanel baris = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
             baris.setOpaque(false);
+            baris.add(tf);
+            baris.add(Box.createHorizontalStrut(10));
