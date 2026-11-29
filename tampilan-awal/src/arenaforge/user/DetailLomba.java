@@ -109,3 +109,5 @@ class DetailLomba extends PanelGulir {
         baris.setOpaque(false);
         for (String nama : List.of(TAB_JADWAL, TAB_KLASEMEN, TAB_STATUS)) {
             Tombol t = new Tombol(nama, Tombol.Jenis.MENU) {
+                @Override
+                public Dimension getMaximumSize() {
