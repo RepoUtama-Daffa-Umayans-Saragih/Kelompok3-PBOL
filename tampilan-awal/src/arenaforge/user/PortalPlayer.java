@@ -112,8 +112,8 @@ public class PortalPlayer extends JPanel {
         menuAktif = nama;
         menu.forEach((judul, tombol) -> tombol.setAktif(judul.equals(nama)));
         JPanel isi = switch (nama) {
-            case JADWAL -> new HalamanJadwal(daftarTurnamen);
-            case IKUT_LOMBA -> new HalamanIkutLomba();
+            case JADWAL -> new HalamanJadwal(turnamenUrut());
+            case IKUT_LOMBA -> new HalamanIkutLomba(this::bukaBuatTim);
             case BUAT_LOMBA -> new HalamanBuatLomba();
             default -> new HalamanDashboard(namaPlayer, daftarTurnamen, () -> bukaMenu(IKUT_LOMBA));
         };
