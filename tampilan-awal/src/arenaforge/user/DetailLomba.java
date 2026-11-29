@@ -318,3 +318,5 @@ class DetailLomba extends PanelGulir {
             BarisKlasemen b = klasemen.get(i);
             boolean zonaLolos = i < turnamen.getLolosPerGrup();
             String ket = zonaLolos ? (grupSelesai ? "Lolos" : "Zona lolos") : (grupSelesai ? "Tersingkir" : "");
+            tabel.tambah(i + 1, b.getTim(), b.getMain(), b.getMenang(), b.getSeri(), b.getKalah(),
+                    b.getSelisih() > 0 ? "+" + b.getSelisih() : String.valueOf(b.getSelisih()), b.getPoin(), ket);
