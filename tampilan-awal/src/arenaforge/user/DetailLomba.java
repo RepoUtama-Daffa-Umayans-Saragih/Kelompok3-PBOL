@@ -134,3 +134,7 @@ class DetailLomba extends PanelGulir {
         isiTab.revalidate();
         isiTab.repaint();
     }
+
+    // ---------------- Tab Jadwal & Bracket ----------------
+
+    private JPanel tabJadwal() {
