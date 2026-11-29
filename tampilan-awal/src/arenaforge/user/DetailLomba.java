@@ -248,3 +248,5 @@ class DetailLomba extends PanelGulir {
         tengah.add(lebar(namaTim(laga, laga.timB()), 170, SwingConstants.LEFT));
 
         JLabel status = berikutnya ? Tema.label("Berikutnya", Font.BOLD, 12f)
+                : Tema.redup(laga.selesai() ? "Selesai" : "Belum main");
+        if (berikutnya) {
