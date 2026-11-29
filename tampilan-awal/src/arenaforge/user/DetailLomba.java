@@ -45,3 +45,6 @@ import javax.swing.SwingConstants;
 class DetailLomba extends PanelGulir {
     private static final String TAB_JADWAL = "Jadwal & Bracket";
     private static final String TAB_KLASEMEN = "Klasemen";
+    private static final String TAB_STATUS = "Status Tim";
+
+    private final Turnamen turnamen;
