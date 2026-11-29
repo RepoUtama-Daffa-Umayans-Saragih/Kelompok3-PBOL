@@ -229,3 +229,6 @@ class HalamanBuatTim extends PanelGulir {
         wadahForm.repaint();
         btnDashboard.requestFocusInWindow();
     }
+
+    /** Tampilkan pesan kesalahan di bawah tombol dan pindahkan fokus ke isian yang bermasalah. */
+    private void galat(String teks, JComponent isian) {
