@@ -22,3 +22,5 @@ class BaganPortal extends JComponent {
     private static final int TINGGI_WAKTU = 20;
     private static final int TINGGI_BARIS = 26;
     private static final int TINGGI_KOTAK = TINGGI_WAKTU + TINGGI_BARIS * 2;
+    private static final int JARAK_KOLOM = 56;
+    private static final int JARAK_LAGA = 22;
