@@ -124,6 +124,8 @@ public class Turnamen {
     }
 
     public void setFormatLomba(String formatLomba) {
+        this.formatLomba = formatLomba;
+    }
     /** Tahapan turnamen dari awal sampai akhir: fase grup, lalu fase knockout. */
     public List<String> tahapan() {
         List<String> daftar = new ArrayList<>();
