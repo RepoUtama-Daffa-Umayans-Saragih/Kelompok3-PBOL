@@ -341,3 +341,5 @@ class DetailLomba extends PanelGulir {
         JPanel isi = kolom();
         String tim = turnamen.getTimSaya();
         List<String> performa = turnamen.performaTim();
+        BarisKlasemen posisi = turnamen.barisKlasemen(tim);
+        Laga berikut = turnamen.lagaBerikutnya();
