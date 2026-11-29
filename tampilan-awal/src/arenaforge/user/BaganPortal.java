@@ -88,3 +88,5 @@ class BaganPortal extends JComponent {
                     int xTengah = xAkhir + JARAK_KOLOM / 2;
                     g.setColor(jalurSaya ? Tema.MERAH : Tema.MARUN);
                     g.setStroke(new BasicStroke(jalurSaya ? 3f : 2f));
+                    g.drawLine(xAkhir, pusatY(k, i), xTengah, pusatY(k, i));
+                    g.drawLine(xTengah, pusatY(k, i), xTengah, yTujuan);
