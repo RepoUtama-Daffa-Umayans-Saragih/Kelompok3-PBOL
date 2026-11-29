@@ -270,3 +270,5 @@ class DetailLomba extends PanelGulir {
             l.setForeground(Tema.TEKS_TBD);
             return l;
         }
+        String pemenang = laga.pemenang();
+        if (tim.equals(pemenang)) {
