@@ -26,3 +26,5 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import javax.swing.AbstractAction;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
