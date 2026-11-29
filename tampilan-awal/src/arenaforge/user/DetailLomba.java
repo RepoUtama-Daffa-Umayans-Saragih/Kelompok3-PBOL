@@ -90,3 +90,5 @@ class DetailLomba extends PanelGulir {
                 + turnamen.getRoleSaya() + ". Format: " + turnamen.getFormat() + ".", 13f, Tema.TEKS_REDUP, 720)));
         halaman.add(jarak(14));
         halaman.add(jalur);
+        halaman.add(jarak(22));
+        halaman.add(kiri(buatBarisTab()));
