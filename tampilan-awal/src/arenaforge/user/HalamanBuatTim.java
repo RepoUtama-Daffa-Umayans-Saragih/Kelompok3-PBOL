@@ -148,3 +148,6 @@ class HalamanBuatTim extends PanelGulir {
         form.setMaximumSize(new Dimension(560, form.getPreferredSize().height));
         return form;
     }
+
+    private void daftarkan() {
+        String namaTim = tfNamaTim.getText().trim();
