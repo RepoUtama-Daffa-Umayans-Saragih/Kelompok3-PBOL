@@ -82,3 +82,6 @@ class HalamanBuatTim extends PanelGulir {
         halaman.add(jarak(24));
         halaman.add(kiri(wadahForm));
     }
+
+    private void isiForm() {
+        Formulir dasar = new Formulir()
