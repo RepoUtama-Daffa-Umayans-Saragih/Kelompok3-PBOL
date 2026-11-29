@@ -215,3 +215,5 @@ class HalamanBuatTim extends PanelGulir {
         isi.add(kiri(new TeksBungkus("Jadwal pertandingan menyusul dari penyelenggara. Lombanya sudah muncul di Dashboard.",
                 13f, Tema.TEKS_REDUP, 500)));
         isi.add(jarak(14));
+        Tombol btnDashboard = new Tombol("Lihat di Dashboard", Tombol.Jenis.UTAMA);
+        btnDashboard.addActionListener(e -> bukaDashboard.run());
