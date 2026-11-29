@@ -32,3 +32,6 @@ import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
+
+/**
+ * Halaman buat tim, dibuka dari Ikut lomba setelah kode cocok.
