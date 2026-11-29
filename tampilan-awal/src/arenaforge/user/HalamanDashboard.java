@@ -238,6 +238,8 @@ class HalamanDashboard extends PanelGulir {
         // Ukuran container horizontal: tinggi disesuaikan agar muat kartu dan scrollbar
         // Tinggi mengikuti kartu tertinggi, ditambah ruang untuk scrollbar horizontal
         int tinggi = panelKartu.getPreferredSize().height + 16;
+        gulir.setPreferredSize(new Dimension(800, tinggi));
+        gulir.setMaximumSize(new Dimension(Integer.MAX_VALUE, tinggi));
 
         JPanel bagian = new JPanel();
         bagian.setLayout(new BoxLayout(bagian, BoxLayout.Y_AXIS));
