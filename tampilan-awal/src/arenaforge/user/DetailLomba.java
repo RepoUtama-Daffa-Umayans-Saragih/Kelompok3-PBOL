@@ -81,3 +81,6 @@ class DetailLomba extends PanelGulir {
 
         JalurTurnamen jalur = jalur(turnamen);
         jalur.setMaximumSize(new Dimension(560, 34));
+
+        halaman.add(kiri(btnKembali));
+        halaman.add(jarak(18));
