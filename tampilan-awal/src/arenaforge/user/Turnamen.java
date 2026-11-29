@@ -24,6 +24,8 @@ public class Turnamen {
     private final Map<String, List<String>> grup = new LinkedHashMap<>();
     private final List<Laga> daftarLaga = new ArrayList<>();
     private final List<Anggota> roster = new ArrayList<>();
+    private List<String> tahapanAwal;
+    private String formatLomba = Lomba.GRUP_KNOCKOUT;
 
     public Turnamen(String nama, String game, String format, String timSaya, String roleSaya, int lolosPerGrup) {
         this.nama = nama;
