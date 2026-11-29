@@ -198,3 +198,5 @@ class HalamanBuatTim extends PanelGulir {
         if (gagal != null) {
             galat(gagal, null);
             return;
+        }
+        tampilkanBerhasil(namaTim, roster.size());
