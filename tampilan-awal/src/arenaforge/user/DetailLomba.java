@@ -290,3 +290,5 @@ class DetailLomba extends PanelGulir {
         String grupSaya = turnamen.grupDari(turnamen.getTimSaya());
         if (grupSaya != null) {
             Collections.swap(grup, 0, grup.indexOf(grupSaya));
+            Collections.sort(grup.subList(1, grup.size()));
+        }
