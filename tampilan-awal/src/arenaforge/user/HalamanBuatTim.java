@@ -173,3 +173,5 @@ class HalamanBuatTim extends PanelGulir {
             }
             if (!dipakai.add(nick.toLowerCase(Locale.ROOT))) {
                 galat("Nickname " + nick + " dipakai lebih dari sekali. Setiap pemain harus berbeda.", nickInti.get(i));
+                return;
+            }
