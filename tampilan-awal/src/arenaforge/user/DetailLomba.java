@@ -348,3 +348,5 @@ class DetailLomba extends PanelGulir {
                 .tambah("Status", nilai(turnamen.statusTim()))
                 .tambah("Posisi grup", nilai(posisi == null ? "Belum masuk grup"
                         : posisi.getMain() == 0 ? turnamen.grupDari(tim) + ", belum main"
+                        : "Peringkat " + turnamen.peringkat(tim) + " di " + turnamen.grupDari(tim) + ", "
+                                + posisi.getPoin() + " poin dari " + posisi.getMain() + " laga"))
