@@ -226,3 +226,5 @@ class DetailLomba extends PanelGulir {
             daftar.add(barisLaga(laga, laga == berikut, !hanyaTimku && laga.melibatkan(tim)));
             daftar.add(jarak(6));
         }
+        if (urutan.isEmpty()) {
+            daftar.add(kosong("Jadwal belum disusun.", "Pertandingan muncul di sini setelah penyelenggara menyusun jadwal."));
