@@ -111,6 +111,8 @@ class HalamanIkutLomba extends PanelGulir {
         isi.add(kiri(Tema.label("Format: " + lomba.format(), Font.PLAIN, 13f)));
         isi.add(jarak(4));
         isi.add(kiri(Tema.label("Tim: " + lomba.aturanRoster(), Font.PLAIN, 13f)));
+        isi.add(jarak(14));
+        Tombol btnBuatTim = new Tombol("Buat tim", Tombol.Jenis.UTAMA);
 
         Kartu panel = new Kartu(new BorderLayout()).warna(Tema.PERMUKAAN, Tema.MARUN);
         panel.add(isi, BorderLayout.CENTER);
