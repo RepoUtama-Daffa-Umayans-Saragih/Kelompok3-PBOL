@@ -324,3 +324,5 @@ class DetailLomba extends PanelGulir {
                 barisSaya = i;
             }
         }
+        int sorot = barisSaya;
+        tabel.setSorot(baris -> baris == sorot);
