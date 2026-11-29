@@ -302,6 +302,8 @@ class HalamanDashboard extends PanelGulir {
         // Catatan: bagian laga berikutnya dihilangkan dari dalam card
         Tombol detail = new Tombol("Lihat detail", Tombol.Jenis.KEDUA);
         detail.getAccessibleContext().setAccessibleName("Lihat detail " + t.getNama());
+        detail.addActionListener(e -> bukaDetail.accept(t));
+        blok.add(jarak(10));
         return kiri(blok);
     }
 }
