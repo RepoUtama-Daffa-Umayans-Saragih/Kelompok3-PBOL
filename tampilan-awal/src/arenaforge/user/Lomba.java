@@ -28,4 +28,6 @@ public record Lomba(String kode, String nama, String game, int kuota, int terdaf
     public String aturanRoster() {
         if (cadangan == 0) {
             return inti + (inti == 1 ? " pemain (solo)" : " pemain inti, tanpa cadangan");
+        }
+        return inti + " inti + " + cadangan + " cadangan (cadangan " + (cadanganWajib ? "wajib" : "tidak wajib") + ")";
 }
