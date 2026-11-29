@@ -58,6 +58,8 @@ public final class DataPortal {
     public static String daftarkanTim(Lomba lomba, String namaTim, String roleSaya, List<Anggota> roster) {
         Lomba terbaru = cariLomba(lomba.kode());
         if (terbaru == null) {
+            return "Lomba " + lomba.nama() + " sudah tidak ada.";
+        }
     }
 
     public static boolean sudahDiikuti(Lomba lomba) {
