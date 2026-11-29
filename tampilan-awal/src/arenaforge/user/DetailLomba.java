@@ -442,3 +442,5 @@ class DetailLomba extends PanelGulir {
     }
 
     private static JComponent garis() {
+        JPanel garis = new JPanel();
+        garis.setBackground(Tema.GARIS);
