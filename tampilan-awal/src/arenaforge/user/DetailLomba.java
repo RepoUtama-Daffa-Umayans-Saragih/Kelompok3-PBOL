@@ -380,3 +380,5 @@ class DetailLomba extends PanelGulir {
             chip.setMaximumSize(new Dimension(Integer.MAX_VALUE, chip.getPreferredSize().height));
             isi.add(kiri(chip));
         }
+        isi.add(jarak(8));
+        isi.add(kiri(Tema.redup("Urut dari laga pertama. M = menang, S = seri, K = kalah.")));
