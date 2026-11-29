@@ -304,6 +304,7 @@ class HalamanDashboard extends PanelGulir {
         detail.getAccessibleContext().setAccessibleName("Lihat detail " + t.getNama());
         detail.addActionListener(e -> bukaDetail.accept(t));
         blok.add(jarak(10));
+        blok.add(kiri(detail));
         return kiri(blok);
     }
 }
