@@ -284,3 +284,5 @@ class DetailLomba extends PanelGulir {
         List<String> grup = new ArrayList<>(turnamen.getNamaGrup());
         if (grup.isEmpty()) {
             isi.add(kosong("Klasemen belum ada.", "Klasemen muncul setelah penyelenggara menyusun jadwal."));
+            return isi;
+        }
