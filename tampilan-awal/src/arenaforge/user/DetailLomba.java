@@ -84,3 +84,5 @@ class DetailLomba extends PanelGulir {
 
         halaman.add(kiri(btnKembali));
         halaman.add(jarak(18));
+        halaman.add(kiri(barisJudul));
+        halaman.add(jarak(6));
