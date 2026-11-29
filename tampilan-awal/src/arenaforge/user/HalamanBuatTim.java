@@ -243,3 +243,5 @@ class HalamanBuatTim extends PanelGulir {
 
     /** Tombol Esc kembali ke halaman Ikut lomba. */
     private void pasangEsc(Runnable kembali) {
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "kembali");
+        getActionMap().put("kembali", new AbstractAction() {
