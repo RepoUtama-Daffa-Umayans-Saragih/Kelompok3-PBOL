@@ -58,3 +58,5 @@ class HalamanBuatTim extends PanelGulir {
     HalamanBuatTim(Lomba lomba, String namaPlayer, Runnable kembali, Runnable bukaDashboard) {
         super(new BorderLayout());
         this.lomba = lomba;
+        this.namaPlayer = namaPlayer;
+        this.bukaDashboard = bukaDashboard;
