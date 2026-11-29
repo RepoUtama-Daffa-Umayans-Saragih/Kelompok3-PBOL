@@ -232,3 +232,5 @@ class DetailLomba extends PanelGulir {
             daftar.add(kosong("Belum ada laga untuk timmu di lomba ini.",
                     "Pilih \"Semua laga\" untuk melihat jadwal tim lain."));
         }
+        daftar.revalidate();
+        daftar.repaint();
