@@ -252,3 +252,6 @@ class DetailLomba extends PanelGulir {
         if (berikutnya) {
             status.setForeground(Tema.MERAH);
         }
+
+        Kartu baris = new Kartu(new BorderLayout(12, 0))
+                .warna(tandaiTimku ? Tema.PERMUKAAN_TERANG : Tema.PERMUKAAN, tandaiTimku ? Tema.MERAH : null)
