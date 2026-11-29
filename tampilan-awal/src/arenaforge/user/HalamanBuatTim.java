@@ -157,3 +157,5 @@ class HalamanBuatTim extends PanelGulir {
         }
         if (namaTim.length() < 3) {
             galat("Nama tim minimal 3 huruf.", tfNamaTim);
+            return;
+        }
