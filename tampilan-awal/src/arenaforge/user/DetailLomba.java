@@ -53,3 +53,5 @@ class DetailLomba extends PanelGulir {
     private final JPanel isiTab = new JPanel(new BorderLayout());
 
     DetailLomba(Turnamen turnamen, String namaPlayer, Runnable kembali) {
+        super(new BorderLayout());
+        this.turnamen = turnamen;
