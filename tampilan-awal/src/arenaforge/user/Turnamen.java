@@ -134,6 +134,8 @@ public class Turnamen {
 
     /** Tahapan turnamen dari awal sampai akhir: fase grup, lalu fase knockout. */
     public List<String> tahapan() {
+        if (daftarLaga.isEmpty() && tahapanAwal != null) {
+            return tahapanAwal;
         List<String> daftar = new ArrayList<>();
         daftar.add("Fase Grup");
         daftar.addAll(faseKnockout());
