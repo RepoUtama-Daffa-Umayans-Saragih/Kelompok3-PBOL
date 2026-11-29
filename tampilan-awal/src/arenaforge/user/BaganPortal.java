@@ -59,3 +59,5 @@ class BaganPortal extends JComponent {
     }
 
     @Override
+    public Dimension getMaximumSize() {
+        return getPreferredSize();
