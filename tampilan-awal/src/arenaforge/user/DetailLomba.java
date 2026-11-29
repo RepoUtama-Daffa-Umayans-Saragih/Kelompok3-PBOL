@@ -282,3 +282,5 @@ class DetailLomba extends PanelGulir {
     private JPanel tabKlasemen() {
         JPanel isi = kolom();
         List<String> grup = new ArrayList<>(turnamen.getNamaGrup());
+        if (grup.isEmpty()) {
+            isi.add(kosong("Klasemen belum ada.", "Klasemen muncul setelah penyelenggara menyusun jadwal."));
