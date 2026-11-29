@@ -124,3 +124,6 @@ class HalamanBuatTim extends PanelGulir {
         wadahForm.add(jarak(8));
         wadahForm.add(kiri(wadahPesan));
     }
+
+    /** Satu baris per pemain: label, kolom nickname, dan pilihan role. */
+    private Formulir barisAnggota(String jenis, int nomorAwal, int nomorAkhir,
