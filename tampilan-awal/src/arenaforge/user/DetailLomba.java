@@ -207,3 +207,5 @@ class DetailLomba extends PanelGulir {
         for (String grup : turnamen.getNamaGrup()) {
             urutan.addAll(turnamen.lagaGrup(grup));
         }
+        for (String fase : turnamen.faseKnockout()) {
+            urutan.addAll(turnamen.lagaFase(fase));
