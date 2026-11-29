@@ -205,3 +205,5 @@ class DetailLomba extends PanelGulir {
 
         List<Laga> urutan = new ArrayList<>();
         for (String grup : turnamen.getNamaGrup()) {
+            urutan.addAll(turnamen.lagaGrup(grup));
+        }
