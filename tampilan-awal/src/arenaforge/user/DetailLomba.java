@@ -453,3 +453,5 @@ class DetailLomba extends PanelGulir {
         Dimension d = new Dimension(lebar, label.getPreferredSize().height);
         label.setPreferredSize(d);
         label.setMinimumSize(d);
+        label.setMaximumSize(d);
+        label.setHorizontalAlignment(rata);
