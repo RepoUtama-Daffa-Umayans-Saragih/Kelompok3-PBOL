@@ -354,3 +354,5 @@ class DetailLomba extends PanelGulir {
                         + " seri, " + hitung(performa, "K") + " kalah"))
                 .tambah("Laga berikutnya", nilai(berikut == null ? "Belum ada jadwal"
                         : "vs " + berikut.lawan(tim) + ", " + namaFase(berikut) + ", "
+                                + PortalPlayer.WAKTU_PENDEK.format(berikut.waktu())));
+        fakta.setMaximumSize(new Dimension(720, fakta.getPreferredSize().height));
