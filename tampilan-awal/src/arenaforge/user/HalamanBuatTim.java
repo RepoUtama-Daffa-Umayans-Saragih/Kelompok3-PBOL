@@ -203,3 +203,5 @@ class HalamanBuatTim extends PanelGulir {
     }
 
     private void tampilkanBerhasil(String namaTim, int jumlahPemain) {
+        JPanel isi = new JPanel();
+        isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
