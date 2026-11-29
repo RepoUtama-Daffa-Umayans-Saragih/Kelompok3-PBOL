@@ -137,3 +137,6 @@ class HalamanBuatTim extends PanelGulir {
             tf.addActionListener(e -> daftarkan());
             nick.add(tf);
             role.add(cb);
+
+            JPanel baris = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+            baris.setOpaque(false);
