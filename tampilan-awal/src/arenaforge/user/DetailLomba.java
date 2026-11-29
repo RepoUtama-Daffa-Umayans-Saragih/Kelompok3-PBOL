@@ -462,3 +462,5 @@ class DetailLomba extends PanelGulir {
     private static JPanel tabelPas(TabelData tabel) {
         JPanel panel = new JPanel(new BorderLayout()) {
             @Override
+            public Dimension getPreferredSize() {
+                return new Dimension(super.getPreferredSize().width,
