@@ -261,3 +261,6 @@ class DetailLomba extends PanelGulir {
         baris.add(status, BorderLayout.EAST);
         baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, baris.getPreferredSize().height));
         return kiri(baris);
+    }
+
+    /** Nama tim: tebal kalau menang, redup kalau kalah, miring kalau belum ditentukan. */
