@@ -82,3 +82,5 @@ class BaganPortal extends JComponent {
             for (int i = 0; i < laga.size(); i++) {
                 Laga l = laga.get(i);
                 if (k + 1 < fase.size()) {
+                    boolean jalurSaya = timSaya.equals(l.pemenang());
+                    int yTujuan = pusatY(k + 1, i / 2);
