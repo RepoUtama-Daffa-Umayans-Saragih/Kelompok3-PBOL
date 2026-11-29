@@ -117,6 +117,8 @@ public class PortalPlayer extends JPanel {
             case BUAT_LOMBA -> new HalamanBuatLomba();
             default -> new HalamanDashboard(namaPlayer, turnamenUrut(), () -> bukaMenu(IKUT_LOMBA), this::bukaDetail);
         };
+        tampilkan(isi);
+    }
         area.setViewportView(isi);
         SwingUtilities.invokeLater(() -> area.getVerticalScrollBar().setValue(0));
     }
