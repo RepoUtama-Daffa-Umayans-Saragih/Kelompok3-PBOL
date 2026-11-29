@@ -374,3 +374,5 @@ class DetailLomba extends PanelGulir {
             for (int i = 0; i < performa.size(); i++) {
                 if (i > 0) {
                     chip.add(Box.createHorizontalStrut(6));
+                }
+                chip.add(chipHasil(performa.get(i)));
