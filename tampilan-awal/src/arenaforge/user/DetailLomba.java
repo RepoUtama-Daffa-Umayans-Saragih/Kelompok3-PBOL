@@ -145,3 +145,5 @@ class DetailLomba extends PanelGulir {
                 : kosong("Belum ada laga berikutnya untuk timmu.", "Jadwal muncul setelah penyelenggara menyusunnya."));
 
         // Pilihan "Laga timku" / "Semua laga"
+        JPanel daftar = kolom();
+        Tombol timku = tombolSegmen("Laga timku");
