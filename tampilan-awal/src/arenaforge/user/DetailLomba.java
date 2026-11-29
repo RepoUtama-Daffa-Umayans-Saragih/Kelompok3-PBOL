@@ -309,3 +309,6 @@ class DetailLomba extends PanelGulir {
     private Kartu kartuKlasemen(String grup, boolean grupSaya) {
         List<BarisKlasemen> klasemen = turnamen.klasemen(grup);
         boolean grupSelesai = turnamen.lagaGrup(grup).stream().allMatch(Laga::selesai)
+                && !turnamen.lagaGrup(grup).isEmpty();
+
+        TabelData tabel = new TabelData("#", "Tim", "Main", "M", "S", "K", "+/-", "Poin", "Keterangan")
