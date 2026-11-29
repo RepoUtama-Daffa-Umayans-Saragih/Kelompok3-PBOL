@@ -31,6 +31,8 @@ public final class DataPortal {
     private static final List<Lomba> LOMBA = new ArrayList<>(List.of(
             new Lomba("MLBB-CUP26", "MLBB Cup 2026", "Mobile Legends", 16, 16, "Panitia ArenaForge",
                     Lomba.GRUP_KNOCKOUT, 5, 2, false),
+            new Lomba("FF-SHOW26", "FF Showdown 2026", "Free Fire", 8, 8, "Panitia ArenaForge",
+                    Lomba.GRUP_KNOCKOUT, 4, 2, false),
 
     private DataPortal() {
     }
