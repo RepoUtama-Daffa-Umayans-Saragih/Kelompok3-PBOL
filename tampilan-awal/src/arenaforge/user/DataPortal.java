@@ -64,6 +64,8 @@ public final class DataPortal {
             return "Kamu sudah terdaftar di " + terbaru.nama() + ".";
         }
         if (terbaru.penuh()) {
+            return "Kuota " + terbaru.nama() + " baru saja penuh (" + terbaru.kuota() + " peserta).";
+        }
     }
 
     public static boolean sudahDiikuti(Lomba lomba) {
