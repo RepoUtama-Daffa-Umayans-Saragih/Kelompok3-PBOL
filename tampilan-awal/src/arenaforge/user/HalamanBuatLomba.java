@@ -55,7 +55,8 @@ class HalamanBuatLomba extends PanelGulir {
         Formulir form = new Formulir()
                 .tambah("Nama lomba", tfNama)
                 .tambah("Game", cbGame)
-                .tambah("Jumlah peserta", cbKuota);
+                .tambah("Format", cbFormat)
+                .tambah("Jumlah peserta", cbKuota)
         form.setMaximumSize(new Dimension(520, form.getPreferredSize().height));
 
         Tombol btnBuat = new Tombol("Buat lomba", Tombol.Jenis.UTAMA);
