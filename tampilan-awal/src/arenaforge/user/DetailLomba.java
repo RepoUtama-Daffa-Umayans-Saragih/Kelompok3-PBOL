@@ -457,3 +457,6 @@ class DetailLomba extends PanelGulir {
         label.setHorizontalAlignment(rata);
         return label;
     }
+
+    /** Tabel dengan kepalanya, tanpa scroll sendiri, tingginya pas dengan jumlah baris. */
+    private static JPanel tabelPas(TabelData tabel) {
