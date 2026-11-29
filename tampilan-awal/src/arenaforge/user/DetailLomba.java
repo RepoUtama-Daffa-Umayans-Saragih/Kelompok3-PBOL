@@ -259,3 +259,5 @@ class DetailLomba extends PanelGulir {
         baris.setBorder(Tema.padding(10, 16, 10, 16));
         baris.add(tengah, BorderLayout.CENTER);
         baris.add(status, BorderLayout.EAST);
+        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, baris.getPreferredSize().height));
+        return kiri(baris);
