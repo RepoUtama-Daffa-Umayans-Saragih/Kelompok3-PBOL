@@ -207,3 +207,5 @@ class HalamanBuatTim extends PanelGulir {
         isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
         isi.setOpaque(false);
         isi.add(kiri(Tema.redup("Tim terdaftar", Font.BOLD, 12f)));
+        isi.add(jarak(4));
+        isi.add(kiri(Tema.label(namaTim, Font.BOLD, 20f)));
