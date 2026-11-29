@@ -427,3 +427,5 @@ class DetailLomba extends PanelGulir {
         if (hasil.equals("K")) {
             chip.setForeground(Tema.TEKS_REDUP);
         }
+        chip.setToolTipText(hasil.equals("M") ? "Menang" : hasil.equals("S") ? "Seri" : "Kalah");
+        chip.setPreferredSize(new Dimension(32, 32));
