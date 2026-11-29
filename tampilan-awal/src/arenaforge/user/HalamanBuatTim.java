@@ -41,3 +41,5 @@ import javax.swing.KeyStroke;
 class HalamanBuatTim extends PanelGulir {
     private final Lomba lomba;
     private final String namaPlayer;
+    private final Runnable bukaDashboard;
+    private final List<String> daftarRole;
