@@ -288,3 +288,5 @@ class DetailLomba extends PanelGulir {
         }
         // Grup timmu ditaruh paling depan karena paling sering dicek
         String grupSaya = turnamen.grupDari(turnamen.getTimSaya());
+        if (grupSaya != null) {
+            Collections.swap(grup, 0, grup.indexOf(grupSaya));
