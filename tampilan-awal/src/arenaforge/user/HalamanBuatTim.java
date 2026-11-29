@@ -39,3 +39,5 @@ import javax.swing.KeyStroke;
  * cadangan wajib hanya kalau pembuat lomba memilih "cadangan wajib".
  */
 class HalamanBuatTim extends PanelGulir {
+    private final Lomba lomba;
+    private final String namaPlayer;
