@@ -346,3 +346,5 @@ class DetailLomba extends PanelGulir {
 
         Formulir fakta = new Formulir()
                 .tambah("Status", nilai(turnamen.statusTim()))
+                .tambah("Posisi grup", nilai(posisi == null ? "Belum masuk grup"
+                        : posisi.getMain() == 0 ? turnamen.grupDari(tim) + ", belum main"
