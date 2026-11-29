@@ -28,7 +28,7 @@ class HalamanIkutLomba extends PanelGulir {
     private final JPanel wadahHasil = new JPanel(new BorderLayout());
     private final Consumer<Lomba> bukaBuatTim;
 
-    HalamanIkutLomba() {
+    HalamanIkutLomba(Consumer<Lomba> bukaBuatTim) {
         super(new BorderLayout());
         PanelGulir halaman = PortalPlayer.halaman("Ikut lomba",
                 "Masukkan kode lomba dari panitia. Kalau kodenya cocok, kamu bisa lanjut membuat tim untuk lomba itu.");
