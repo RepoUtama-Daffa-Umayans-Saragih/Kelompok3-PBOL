@@ -24,7 +24,8 @@ public final class DataPortal {
     private static final String HURUF_KODE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final SecureRandom ACAK = new SecureRandom();
 
-    private static final List<Turnamen> DIIKUTI = List.of(mlbbCup(), ffShowdown());
+    /** Lomba yang diikuti player. Bertambah saat player mendaftarkan tim lewat menu Ikut lomba. */
+    private static final List<Turnamen> DIIKUTI = new ArrayList<>(List.of(mlbbCup(), ffShowdown()));
 
     /** Semua lomba yang punya kode. Lomba dari menu Buat lomba ditambahkan ke sini. */
     private static final List<Lomba> LOMBA = new ArrayList<>(List.of(
