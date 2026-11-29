@@ -43,3 +43,6 @@ class HalamanBuatTim extends PanelGulir {
     private final String namaPlayer;
     private final Runnable bukaDashboard;
     private final List<String> daftarRole;
+
+    private final JTextField tfNamaTim = Isian.teks(24);
+    private final ComboGelap<String> cbRoleSaya;
