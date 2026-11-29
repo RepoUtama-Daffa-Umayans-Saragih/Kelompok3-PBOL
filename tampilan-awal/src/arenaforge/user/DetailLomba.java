@@ -376,3 +376,5 @@ class DetailLomba extends PanelGulir {
                     chip.add(Box.createHorizontalStrut(6));
                 }
                 chip.add(chipHasil(performa.get(i)));
+            }
+            chip.setMaximumSize(new Dimension(Integer.MAX_VALUE, chip.getPreferredSize().height));
