@@ -175,3 +175,5 @@ class HalamanBuatTim extends PanelGulir {
                 galat("Nickname " + nick + " dipakai lebih dari sekali. Setiap pemain harus berbeda.", nickInti.get(i));
                 return;
             }
+            roster.add(new Anggota(nick, (String) roleInti.get(i).getSelectedItem(), true));
+        }
