@@ -145,6 +145,8 @@ public class PortalPlayer extends JPanel {
     }
 
     /** Lomba dengan laga terdekat di depan; lomba tanpa jadwal di belakang. */
+    private List<Turnamen> turnamenUrut() {
+        List<Turnamen> urut = new ArrayList<>(daftarTurnamen);
     }
 
     private static LocalDateTime waktuBerikutnya(Turnamen t) {
