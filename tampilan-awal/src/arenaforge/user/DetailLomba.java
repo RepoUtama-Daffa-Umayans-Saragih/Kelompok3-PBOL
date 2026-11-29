@@ -397,3 +397,5 @@ class DetailLomba extends PanelGulir {
                 boolean kamu = a.nickname().equals(namaPlayer);
                 roster.tambah(a.nickname() + (kamu ? " (kamu)" : ""), a.role(), a.inti() ? "Inti" : "Cadangan");
                 if (kamu) {
+                    barisSaya = i;
+                }
