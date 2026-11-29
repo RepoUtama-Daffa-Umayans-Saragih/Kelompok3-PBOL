@@ -94,3 +94,5 @@ class BaganPortal extends JComponent {
                 }
                 gambarKotak(g, l, x, pusatY(k, i) - TINGGI_KOTAK / 2, l.melibatkan(timSaya));
             }
+        }
+        g.dispose();
