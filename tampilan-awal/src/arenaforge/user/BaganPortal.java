@@ -129,3 +129,5 @@ class BaganPortal extends JComponent {
         int yTeks = y + (TINGGI_BARIS + fm.getAscent() - fm.getDescent()) / 2;
         String teks = tim;
         while (fm.stringWidth(teks) > LEBAR_KOTAK - 48 && teks.length() > 3) {
+            teks = teks.substring(0, teks.length() - 2) + "…";
+        }
