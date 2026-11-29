@@ -286,3 +286,5 @@ class DetailLomba extends PanelGulir {
             isi.add(kosong("Klasemen belum ada.", "Klasemen muncul setelah penyelenggara menyusun jadwal."));
             return isi;
         }
+        // Grup timmu ditaruh paling depan karena paling sering dicek
+        String grupSaya = turnamen.grupDari(turnamen.getTimSaya());
