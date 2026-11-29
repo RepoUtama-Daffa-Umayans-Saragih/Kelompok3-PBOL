@@ -102,3 +102,6 @@ class DetailLomba extends PanelGulir {
     }
 
     // ---------------- Tab ----------------
+
+    private JPanel buatBarisTab() {
+        JPanel baris = new JPanel();
