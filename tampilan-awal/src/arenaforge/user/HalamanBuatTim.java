@@ -167,3 +167,5 @@ class HalamanBuatTim extends PanelGulir {
 
         for (int i = 0; i < nickInti.size(); i++) {
             String nick = nickInti.get(i).getText().trim();
+            if (nick.isEmpty()) {
+                galat("Nickname pemain inti ke-" + (i + 2) + " wajib diisi.", nickInti.get(i));
