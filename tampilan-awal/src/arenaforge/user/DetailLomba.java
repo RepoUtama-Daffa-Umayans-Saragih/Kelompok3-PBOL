@@ -78,3 +78,6 @@ class DetailLomba extends PanelGulir {
         barisJudul.add(Box.createHorizontalStrut(14));
         barisJudul.add(lencana);
         barisJudul.setMaximumSize(new Dimension(Integer.MAX_VALUE, barisJudul.getPreferredSize().height));
+
+        JalurTurnamen jalur = jalur(turnamen);
+        jalur.setMaximumSize(new Dimension(560, 34));
