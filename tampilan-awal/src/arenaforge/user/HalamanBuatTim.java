@@ -144,3 +144,5 @@ class HalamanBuatTim extends PanelGulir {
             baris.add(Box.createHorizontalStrut(10));
             baris.add(cb);
             form.tambah(jenis + " " + nomor, baris);
+        }
+        form.setMaximumSize(new Dimension(560, form.getPreferredSize().height));
