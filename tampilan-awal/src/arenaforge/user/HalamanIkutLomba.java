@@ -107,9 +107,8 @@ class HalamanIkutLomba extends PanelGulir {
         isi.add(kiri(Tema.redup(lomba.game() + ", diselenggarakan " + lomba.penyelenggara())));
         isi.add(jarak(4));
         isi.add(kiri(Tema.label(lomba.terdaftar() + " dari " + lomba.kuota() + " peserta sudah terdaftar", Font.PLAIN, 13f)));
-        isi.add(jarak(12));
-        isi.add(kiri(new TeksBungkus("Langkah berikutnya: buat tim untuk lomba ini. Halaman buat tim sedang disiapkan.",
-                13f, Tema.TEKS_REDUP, 500)));
+        isi.add(jarak(4));
+        isi.add(kiri(Tema.label("Format: " + lomba.format(), Font.PLAIN, 13f)));
 
         Kartu panel = new Kartu(new BorderLayout()).warna(Tema.PERMUKAAN, Tema.MARUN);
         panel.add(isi, BorderLayout.CENTER);
