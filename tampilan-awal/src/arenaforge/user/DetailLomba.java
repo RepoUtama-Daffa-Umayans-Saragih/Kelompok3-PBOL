@@ -364,3 +364,5 @@ class DetailLomba extends PanelGulir {
         isi.add(kiri(fakta));
 
         isi.add(jarak(26));
+        isi.add(judulBagian("Performa"));
+        isi.add(jarak(8));
