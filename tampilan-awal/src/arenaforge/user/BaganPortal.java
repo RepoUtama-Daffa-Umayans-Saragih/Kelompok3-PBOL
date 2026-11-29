@@ -64,3 +64,5 @@ class BaganPortal extends JComponent {
     }
 
     @Override
+    protected void paintComponent(Graphics g0) {
+        Graphics2D g = (Graphics2D) g0.create();
