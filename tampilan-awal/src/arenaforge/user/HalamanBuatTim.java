@@ -72,3 +72,6 @@ class HalamanBuatTim extends PanelGulir {
         btnKembali.addActionListener(e -> kembali.run());
         halaman.add(kiri(btnKembali), 0);
         halaman.add(jarak(18), 1);
+        pasangEsc(kembali);
+
+        wadahForm.setLayout(new BoxLayout(wadahForm, BoxLayout.Y_AXIS));
