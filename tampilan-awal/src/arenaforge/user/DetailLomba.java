@@ -448,3 +448,6 @@ class DetailLomba extends PanelGulir {
         garis.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
         return garis;
     }
+
+    private static JLabel lebar(JLabel label, int lebar, int rata) {
+        Dimension d = new Dimension(lebar, label.getPreferredSize().height);
