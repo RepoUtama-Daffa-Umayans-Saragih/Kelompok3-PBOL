@@ -276,3 +276,7 @@ class DetailLomba extends PanelGulir {
         }
         return pemenang != null ? Tema.redup(tim) : Tema.label(tim, Font.PLAIN, 13f);
     }
+
+    // ---------------- Tab Klasemen ----------------
+
+    private JPanel tabKlasemen() {
