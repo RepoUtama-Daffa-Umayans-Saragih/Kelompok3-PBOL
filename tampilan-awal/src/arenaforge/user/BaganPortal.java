@@ -120,3 +120,6 @@ class BaganPortal extends JComponent {
         boolean pasti = turnamen.isTimTerdaftar(tim);
         String pemenang = laga.pemenang();
         boolean menang = tim.equals(pemenang);
+        boolean kalah = pemenang != null && !menang;
+
+        g.setFont(Tema.font(menang ? Font.BOLD : pasti ? Font.PLAIN : Font.ITALIC, 13f));
