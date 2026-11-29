@@ -326,3 +326,6 @@ class DetailLomba extends PanelGulir {
         }
         int sorot = barisSaya;
         tabel.setSorot(baris -> baris == sorot);
+
+        Kartu kartu = new Kartu(new BorderLayout(0, 10)).warna(Tema.PERMUKAAN, grupSaya ? Tema.MERAH : Tema.GARIS);
+        kartu.setBorder(Tema.padding(14, 16, 14, 16));
