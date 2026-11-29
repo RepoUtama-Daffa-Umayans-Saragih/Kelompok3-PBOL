@@ -425,3 +425,5 @@ class DetailLomba extends PanelGulir {
         };
         chip.setBackground(latar);
         if (hasil.equals("K")) {
+            chip.setForeground(Tema.TEKS_REDUP);
+        }
