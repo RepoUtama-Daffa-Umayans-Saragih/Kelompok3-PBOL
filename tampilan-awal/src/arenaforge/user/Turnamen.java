@@ -143,7 +143,7 @@ public class Turnamen {
         return daftar;
     }
 
-    /** Indeks tahapan tempat tim si player berada sekarang (0 = fase grup). */
+    /** Indeks tahapan tempat tim si player berada sekarang (0 = fase grup, -1 = belum mulai). */
     public int tahapSekarang() {
         List<String> knockout = faseKnockout();
         int tahap = 0;
