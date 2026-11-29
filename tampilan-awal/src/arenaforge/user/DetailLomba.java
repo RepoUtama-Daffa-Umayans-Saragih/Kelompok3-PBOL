@@ -366,3 +366,5 @@ class DetailLomba extends PanelGulir {
         isi.add(jarak(26));
         isi.add(judulBagian("Performa"));
         isi.add(jarak(8));
+        if (performa.isEmpty()) {
+            isi.add(kiri(Tema.redup("Timmu belum memainkan laga.")));
