@@ -220,3 +220,5 @@ class HalamanBuatTim extends PanelGulir {
         isi.add(kiri(btnDashboard));
 
         Kartu panel = new Kartu(new BorderLayout()).warna(Tema.PERMUKAAN, Tema.MARUN);
+        panel.add(isi, BorderLayout.CENTER);
+        panel.setMaximumSize(new Dimension(560, Integer.MAX_VALUE));
