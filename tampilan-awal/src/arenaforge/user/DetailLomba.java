@@ -18,3 +18,5 @@ import arenaforge.ui.TabelData;
 import arenaforge.ui.TeksBungkus;
 import arenaforge.ui.Tombol;
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
