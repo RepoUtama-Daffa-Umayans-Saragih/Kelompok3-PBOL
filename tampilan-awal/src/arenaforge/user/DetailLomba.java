@@ -415,3 +415,5 @@ class DetailLomba extends PanelGulir {
 
     /** Kotak kecil M / S / K. Huruf tetap tertulis, jadi tidak bergantung pada warna saja. */
     private static JLabel chipHasil(String hasil) {
+        JLabel chip = Tema.label(hasil, Font.BOLD, 13f);
+        chip.setHorizontalAlignment(SwingConstants.CENTER);
