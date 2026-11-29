@@ -43,3 +43,5 @@ import javax.swing.SwingConstants;
  * Tombol "Kembali ke Dashboard" atau tombol Esc kembali ke Dashboard.
  */
 class DetailLomba extends PanelGulir {
+    private static final String TAB_JADWAL = "Jadwal & Bracket";
+    private static final String TAB_KLASEMEN = "Klasemen";
