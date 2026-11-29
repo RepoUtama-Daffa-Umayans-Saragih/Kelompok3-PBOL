@@ -277,6 +277,7 @@ class HalamanDashboard extends PanelGulir {
         kartu.setPreferredSize(ukuran);
         kartu.setMinimumSize(ukuran);
         kartu.setMaximumSize(ukuran);
+        kartu.setAlignmentY(0f); // sejajar atas walaupun tinggi kartu berbeda
 
         return kartu;
     }
