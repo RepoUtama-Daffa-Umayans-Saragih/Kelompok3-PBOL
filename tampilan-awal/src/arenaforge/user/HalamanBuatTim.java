@@ -236,3 +236,5 @@ class HalamanBuatTim extends PanelGulir {
         wadahPesan.add(new TeksBungkus(teks, 13f, Tema.MERAH), BorderLayout.CENTER);
         wadahPesan.revalidate();
         wadahPesan.repaint();
+        if (isian != null) {
+            isian.requestFocusInWindow();
