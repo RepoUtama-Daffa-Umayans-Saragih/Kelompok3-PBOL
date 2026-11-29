@@ -110,3 +110,6 @@ class HalamanBuatTim extends PanelGulir {
             wadahForm.add(jarak(6));
             wadahForm.add(kiri(barisAnggota("Cadangan", 1, lomba.cadangan(), nickCadangan, roleCadangan)));
         }
+
+        Tombol btnDaftar = new Tombol("Daftarkan tim", Tombol.Jenis.UTAMA);
+        btnDaftar.addActionListener(e -> daftarkan());
