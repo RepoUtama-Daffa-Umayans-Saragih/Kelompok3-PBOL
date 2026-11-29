@@ -129,3 +129,5 @@ class HalamanBuatTim extends PanelGulir {
     private Formulir barisAnggota(String jenis, int nomorAwal, int nomorAkhir,
                                   List<JTextField> nick, List<ComboGelap<String>> role) {
         Formulir form = new Formulir();
+        for (int nomor = nomorAwal; nomor <= nomorAkhir; nomor++) {
+            JTextField tf = Isian.teks(16);
