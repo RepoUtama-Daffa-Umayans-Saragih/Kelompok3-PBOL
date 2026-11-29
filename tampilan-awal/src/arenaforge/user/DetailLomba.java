@@ -385,3 +385,5 @@ class DetailLomba extends PanelGulir {
 
         isi.add(jarak(26));
         isi.add(judulBagian("Roster"));
+        isi.add(jarak(10));
+        if (turnamen.getRoster().isEmpty()) {
