@@ -451,3 +451,5 @@ class DetailLomba extends PanelGulir {
 
     private static JLabel lebar(JLabel label, int lebar, int rata) {
         Dimension d = new Dimension(lebar, label.getPreferredSize().height);
+        label.setPreferredSize(d);
+        label.setMinimumSize(d);
