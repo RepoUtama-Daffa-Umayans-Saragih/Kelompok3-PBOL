@@ -333,3 +333,6 @@ class DetailLomba extends PanelGulir {
         kartu.add(tabelPas(tabel), BorderLayout.CENTER);
         kartu.setMaximumSize(new Dimension(760, kartu.getPreferredSize().height));
         return kiri(kartu);
+    }
+
+    // ---------------- Tab Status Tim ----------------
