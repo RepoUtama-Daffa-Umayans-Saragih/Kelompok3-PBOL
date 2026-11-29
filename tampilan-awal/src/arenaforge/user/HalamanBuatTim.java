@@ -122,3 +122,5 @@ class HalamanBuatTim extends PanelGulir {
         wadahForm.add(jarak(22));
         wadahForm.add(kiri(barisTombol));
         wadahForm.add(jarak(8));
+        wadahForm.add(kiri(wadahPesan));
+    }
