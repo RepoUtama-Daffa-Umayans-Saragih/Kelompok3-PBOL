@@ -46,6 +46,8 @@ class HalamanBuatLomba extends PanelGulir {
 
         cbKuota.setSelectedItem(8);
         tfNama.addActionListener(e -> buatLomba()); // Enter di kolom nama
+        // Event: ganti game -> jumlah pemain ikut aturan bawaan game itu (masih bisa diubah)
+        cbGame.addActionListener(e -> isiRosterBawaan());
 
         Formulir form = new Formulir()
                 .tambah("Nama lomba", tfNama)
