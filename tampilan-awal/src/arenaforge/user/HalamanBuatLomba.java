@@ -133,7 +133,8 @@ class HalamanBuatLomba extends PanelGulir {
         JPanel info = new JPanel(new java.awt.GridLayout(3, 1, 0, 2));
         info.setOpaque(false);
         info.add(Tema.label(lomba.nama() + (baruDibuat ? " (baru dibuat)" : ""), Font.BOLD, 14f));
-        info.add(Tema.redup(lomba.game() + ", " + lomba.terdaftar() + " dari " + lomba.kuota() + " peserta terdaftar"));
+        info.add(Tema.redup(lomba.game() + ", " + lomba.format() + ", " + lomba.terdaftar() + " dari " + lomba.kuota()
+                + " peserta terdaftar"));
 
         javax.swing.JLabel kode = Tema.label(lomba.kode(), Font.BOLD, 18f);
         kode.setFont(Tema.fontKode(18f));
