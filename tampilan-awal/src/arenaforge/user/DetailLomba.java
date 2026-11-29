@@ -68,3 +68,5 @@ class DetailLomba extends PanelGulir {
 
         // Judul lomba dan lencana status sejajar di tengah secara vertikal
         JPanel barisJudul = new JPanel();
+        barisJudul.setLayout(new BoxLayout(barisJudul, BoxLayout.X_AXIS));
+        barisJudul.setOpaque(false);
