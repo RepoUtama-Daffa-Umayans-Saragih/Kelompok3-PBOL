@@ -466,3 +466,5 @@ class DetailLomba extends PanelGulir {
                 return new Dimension(super.getPreferredSize().width,
                         tabel.getTableHeader().getPreferredSize().height + tabel.getRowCount() * tabel.getRowHeight());
             }
+        };
+        panel.setOpaque(false);
