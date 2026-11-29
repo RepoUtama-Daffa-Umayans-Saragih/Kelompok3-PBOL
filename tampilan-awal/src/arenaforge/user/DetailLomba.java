@@ -165,3 +165,6 @@ class DetailLomba extends PanelGulir {
         isi.add(kiri(kepala));
         isi.add(jarak(8));
         isi.add(kiri(daftar));
+        isiJadwal(daftar, true, timku, semua);
+
+        isi.add(jarak(28));
