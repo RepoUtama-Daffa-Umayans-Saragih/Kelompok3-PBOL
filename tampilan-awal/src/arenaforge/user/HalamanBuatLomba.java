@@ -173,6 +173,8 @@ class HalamanBuatLomba extends PanelGulir {
             hasil[i] = dari + i;
         }
         return hasil;
+    }
+
     private void tampilkanPesan(String teks, boolean galat) {
         wadahPesan.removeAll();
         wadahPesan.add(new TeksBungkus(teks, 13f, galat ? Tema.MERAH : Tema.TEKS), BorderLayout.CENTER);
