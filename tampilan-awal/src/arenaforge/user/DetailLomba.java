@@ -401,3 +401,5 @@ class DetailLomba extends PanelGulir {
                 }
             }
             int sorot = barisSaya;
+            roster.setSorot(baris -> baris == sorot);
+            JPanel tabel = tabelPas(roster);
