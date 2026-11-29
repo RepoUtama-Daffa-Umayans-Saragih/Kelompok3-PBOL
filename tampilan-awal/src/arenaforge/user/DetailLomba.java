@@ -446,3 +446,5 @@ class DetailLomba extends PanelGulir {
         garis.setBackground(Tema.GARIS);
         garis.setPreferredSize(new Dimension(10, 1));
         garis.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
+        return garis;
+    }
