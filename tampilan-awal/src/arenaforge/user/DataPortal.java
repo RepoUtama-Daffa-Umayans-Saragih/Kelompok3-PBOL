@@ -62,6 +62,8 @@ public final class DataPortal {
         }
         if (sudahDiikuti(terbaru)) {
             return "Kamu sudah terdaftar di " + terbaru.nama() + ".";
+        }
+        if (terbaru.penuh()) {
     }
 
     public static boolean sudahDiikuti(Lomba lomba) {
