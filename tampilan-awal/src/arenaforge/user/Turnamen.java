@@ -129,6 +129,9 @@ public class Turnamen {
 
     /** "Grup lalu knockout", "Knockout saja", atau "Liga". */
     public String getFormatLomba() {
+        return formatLomba;
+    }
+
     /** Tahapan turnamen dari awal sampai akhir: fase grup, lalu fase knockout. */
     public List<String> tahapan() {
         List<String> daftar = new ArrayList<>();
