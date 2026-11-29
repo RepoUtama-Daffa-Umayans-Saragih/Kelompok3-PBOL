@@ -138,3 +138,4 @@ class BaganPortal extends JComponent {
         g.setColor(menang ? Tema.TEKS : Tema.TEKS_REDUP);
         g.drawString(s, x + LEBAR_KOTAK - 16 - g.getFontMetrics().stringWidth(s) / 2, yTeks);
     }
+}
