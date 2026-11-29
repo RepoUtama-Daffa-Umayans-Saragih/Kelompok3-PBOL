@@ -85,3 +85,5 @@ class HalamanBuatTim extends PanelGulir {
 
     private void isiForm() {
         Formulir dasar = new Formulir()
+                .tambah("Nama tim", tfNamaTim)
+                .tambah("Role kamu (" + namaPlayer + ")", cbRoleSaya);
