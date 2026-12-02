@@ -1,6 +1,9 @@
 package arenaforge.model;
 
-/** Hasil satu pertandingan dari sisi sebuah team. */
+/** Hasil satu pertandingan dari sisi seorang peserta. */
 public enum Hasil {
-    MENANG, SERI, KALAH
+    MENUNGGU,
+    MENANG,
+    SERI,
+    KALAH
 }

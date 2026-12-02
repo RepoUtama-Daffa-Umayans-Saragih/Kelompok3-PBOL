@@ -1,116 +1,124 @@
 package arenaforge.model;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
-/**
- * Team berisi roster pemain inti dan cadangan. Jumlahnya mengikuti game (mis. 5 inti + 2 cadangan).
- * Pemain pertama yang masuk menjadi inti sampai slot inti penuh, sisanya cadangan.
- */
-public class Team {
-    private final String id;
-    private final String nama;
-    private final Game game;
-    private final List<Player> roster = new ArrayList<>();
-    private int kunci; // > 0 selama team ikut turnamen yang jadwalnya sudah disusun
+/** Entitas Tim beserta validasi roster inti & cadangan terhadap GameProfile. */
+public class Team extends BaseEntity {
+    private int gameId;
+    private String namaGame = "";
+    private String namaTim;
+    private String tagTim = "";
+    private Integer kaptenUserId;
+    private final List<TeamMember> roster = new ArrayList<>();
 
-    public Team(String id, String nama, Game game) {
-        if (nama == null || nama.isBlank()) {
-            throw new IllegalArgumentException("Nama team wajib diisi.");
+    public Team() {
+    }
+
+    public int jumlahIntiTerisi() {
+        int c = 0;
+        for (TeamMember m : roster) {
+            if (!m.isCadangan()) {
+                c++;
+            }
         }
-        this.id = id;
-        this.nama = nama.trim();
-        this.game = game;
+        return c;
     }
 
-    public String getId() {
-        return id;
+    public int jumlahCadanganTerisi() {
+        int c = 0;
+        for (TeamMember m : roster) {
+            if (m.isCadangan()) {
+                c++;
+            }
+        }
+        return c;
     }
 
-    public String getNama() {
-        return nama;
+    public boolean isRosterLengkap(GameProfile game) {
+        if (game == null) {
+            return !roster.isEmpty();
+        }
+        return jumlahIntiTerisi() >= game.getJumlahInti();
     }
 
-    public Game getGame() {
-        return game;
+    public void validasiRoster(GameProfile game) throws AturanTurnamenException {
+        validasiRoster(game, null);
     }
 
-    public List<Player> getRoster() {
-        return Collections.unmodifiableList(roster);
-    }
-
-    public List<Player> getInti() {
-        return roster.subList(0, Math.min(game.getInti(), roster.size()));
-    }
-
-    public List<Player> getCadangan() {
-        return roster.size() <= game.getInti() ? List.of() : roster.subList(game.getInti(), roster.size());
-    }
-
-    public boolean isInti(Player p) {
-        return roster.indexOf(p) >= 0 && roster.indexOf(p) < game.getInti();
-    }
-
-    /** Roster lengkap kalau semua slot inti terisi. Cadangan boleh kosong. */
-    public boolean isLengkap() {
-        return roster.size() >= game.getInti();
-    }
-
-    public boolean isTerkunci() {
-        return kunci > 0;
-    }
-
-    void kunci() {
-        kunci++;
-    }
-
-    void bukaKunci() {
-        if (kunci > 0) {
-            kunci--;
+    public void validasiRoster(GameProfile game, SistemTurnamen sistem) throws AturanTurnamenException {
+        if (game == null) {
+            throw new AturanTurnamenException("Profil game tim tidak valid.");
+        }
+        if (game.getId() != gameId) {
+            throw new AturanTurnamenException("Tim " + namaTim + " bukan untuk game " + game.getNamaGame() + ".");
+        }
+        int wajibInti = sistem != null ? sistem.getJumlahIntiEfektif(game) : game.getJumlahInti();
+        int maksCad = sistem != null ? sistem.getMaksCadanganEfektif(game) : game.getMaksCadangan();
+        int inti = jumlahIntiTerisi();
+        int cad = jumlahCadanganTerisi();
+        if (inti < wajibInti) {
+            throw new AturanTurnamenException("Roster " + namaTim + " belum lengkap: wajib " + wajibInti
+                    + " pemain inti, baru terisi " + inti + ".");
+        }
+        if (cad > maksCad) {
+            throw new AturanTurnamenException("Cadangan tim " + namaTim + " melebihi batas maksimal (" + maksCad + ").");
         }
     }
 
-    public void tambahPlayer(Player p) throws AturanTurnamenException {
-        if (isTerkunci()) {
-            throw new AturanTurnamenException("Roster " + nama + " dikunci karena team ikut turnamen yang jadwalnya sudah disusun.");
-        }
-        if (p.getGame() != game) {
-            throw new AturanTurnamenException(p.getNickname() + " bermain " + p.getGame().getNama()
-                    + ", sedangkan " + nama + " adalah team " + game.getNama() + ".");
-        }
-        if (p.getTeam() != null) {
-            throw new AturanTurnamenException(p.getNickname() + " sudah berada di team " + p.getTeam().getNama() + ".");
-        }
-        if (roster.size() >= game.kapasitas()) {
-            throw new AturanTurnamenException("Roster " + nama + " sudah penuh (" + game.deskripsiRoster() + ").");
-        }
-        roster.add(p);
-        p.tetapkanTeam(this);
+    public int getGameId() {
+        return gameId;
     }
 
-    public void hapusPlayer(Player p) throws AturanTurnamenException {
-        if (isTerkunci()) {
-            throw new AturanTurnamenException("Roster " + nama + " dikunci karena team ikut turnamen yang jadwalnya sudah disusun.");
-        }
-        if (!roster.remove(p)) {
-            throw new AturanTurnamenException(p.getNickname() + " tidak ada di roster " + nama + ".");
-        }
-        p.tetapkanTeam(null);
+    public void setGameId(int gameId) {
+        this.gameId = gameId;
     }
 
-    /** Mengosongkan roster saat team dihapus. */
-    public void bubarkan() throws AturanTurnamenException {
-        if (isTerkunci()) {
-            throw new AturanTurnamenException("Team " + nama + " sedang ikut turnamen yang jadwalnya sudah disusun.");
-        }
-        for (Player p : new ArrayList<>(roster)) {
-            hapusPlayer(p);
+    public String getNamaGame() {
+        return namaGame;
+    }
+
+    public void setNamaGame(String namaGame) {
+        this.namaGame = namaGame;
+    }
+
+    public String getNamaTim() {
+        return namaTim;
+    }
+
+    public void setNamaTim(String namaTim) {
+        this.namaTim = namaTim;
+    }
+
+    public String getTagTim() {
+        return tagTim;
+    }
+
+    public void setTagTim(String tagTim) {
+        this.tagTim = tagTim == null ? "" : tagTim.trim().toUpperCase();
+    }
+
+    public Integer getKaptenUserId() {
+        return kaptenUserId;
+    }
+
+    public void setKaptenUserId(Integer kaptenUserId) {
+        this.kaptenUserId = kaptenUserId;
+    }
+
+    public List<TeamMember> getRoster() {
+        return roster;
+    }
+
+    public void setRoster(List<TeamMember> members) {
+        roster.clear();
+        if (members != null) {
+            roster.addAll(members);
         }
     }
 
     @Override
     public String toString() {
-        return nama;
+        return namaTim + (tagTim != null && !tagTim.isBlank() ? " [" + tagTim + "]" : "");
     }
 }

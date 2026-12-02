@@ -1,29 +1,30 @@
 package arenaforge;
 
+import arenaforge.model.RoleAkun;
+import arenaforge.model.UserAccount;
 import arenaforge.user.UserFrame;
 import javax.swing.SwingUtilities;
 
-/** Titik masuk aplikasi ArenaForge. Seluruh antarmuka memakai Java Swing/AWT. */
+/** Titik masuk utama ArenaForge (100% Native Java Swing + MariaDB JDBC). */
 public class Main {
 
     public static void main(String[] args) {
-        // Semua komponen Swing dibuat di Event Dispatch Thread
         SwingUtilities.invokeLater(() -> {
-            Tema.terapkan(); // tampilan hitam-merah untuk semua komponen
+            Tema.terapkan();
             mulai();
         });
     }
 
-    /** Tampilkan dialog login, lalu buka jendela utama sesuai peran yang dipilih. */
     public static void mulai() {
-        String peran = new LoginDialog().tampilkan();
-        if (peran == null) {
+        UserAccount user = new LoginDialog().tampilkan();
+        if (user == null) {
             System.exit(0);
         }
-        if ("Player".equals(peran)) {
+        SessionContext.setCurrentUser(user);
+        if (user.getRoleAkun() == RoleAkun.USER) {
             new UserFrame().setVisible(true);
         } else {
-            new MainFrame(peran).setVisible(true);
+            new MainFrame().setVisible(true);
         }
     }
 }

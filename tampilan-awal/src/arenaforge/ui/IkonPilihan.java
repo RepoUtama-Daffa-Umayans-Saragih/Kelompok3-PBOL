@@ -8,7 +8,7 @@ import java.awt.RenderingHints;
 import javax.swing.AbstractButton;
 import javax.swing.Icon;
 
-/** Ikon kotak/bulat untuk JCheckBox dan JRadioButton yang cocok dengan tema gelap. */
+/** Ikon kotak/bulat untuk JCheckBox dan JRadioButton bertema Hitam-Merah. */
 public class IkonPilihan implements Icon {
     private static final int UKURAN = 18;
     private final boolean bulat;
@@ -17,7 +17,6 @@ public class IkonPilihan implements Icon {
         this.bulat = bulat;
     }
 
-    /** Pasang ikon bertema dan warna huruf yang benar ke satu checkbox atau radio button. */
     public static <T extends AbstractButton> T gayai(T tombol, boolean bulat) {
         tombol.setIcon(new IkonPilihan(bulat));
         tombol.setSelectedIcon(new IkonPilihan(bulat));
@@ -38,14 +37,14 @@ public class IkonPilihan implements Icon {
         Graphics2D g = (Graphics2D) g0.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         boolean nyala = tombol.isEnabled();
-        g.setColor(nyala ? (tombol.hasFocus() && Tombol.fokusKeyboard() ? Tema.MERAH : Tema.MERAH_TUA) : Tema.ABU);
+        g.setColor(nyala ? (tombol.hasFocus() && Tombol.fokusKeyboard() ? Tema.MERAH : Tema.CRIMSON) : Tema.BORDER_GUGUR);
         if (bulat) {
             g.drawOval(x, y, UKURAN - 1, UKURAN - 1);
         } else {
             g.drawRoundRect(x, y, UKURAN - 1, UKURAN - 1, 5, 5);
         }
         if (tombol.isSelected()) {
-            g.setColor(nyala ? Tema.MERAH_TUA : Tema.ABU);
+            g.setColor(nyala ? Tema.MERAH : Tema.TEKS_GUGUR);
             if (bulat) {
                 g.fillOval(x + 4, y + 4, UKURAN - 8, UKURAN - 8);
             } else {

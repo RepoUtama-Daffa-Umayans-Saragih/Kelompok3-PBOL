@@ -7,34 +7,51 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.RenderingHints;
 import javax.swing.JComponent;
 
-/** Label status kecil: LOLOS (merah tua), GRUP (hanya bingkai), GUGUR (abu). */
+/** Badge status 4-tingkat sesuai palet ArenaForge. */
 public class Lencana extends JComponent {
-    public enum Jenis { LOLOS, GRUP, GUGUR }
+    public enum Jenis { AKTIF_UTAMA, LOLOS, GRUP, MENUNGGU, GUGUR }
 
     private final String teks;
     private final Jenis jenis;
 
     public Lencana(String teks, Jenis jenis) {
-        this.teks = teks;
+        this.teks = teks == null ? "" : teks;
         this.jenis = jenis;
-        setFont(Tema.font(Font.BOLD, 12f));
+        setFont(Tema.font(Font.BOLD, 11f));
         setOpaque(false);
     }
 
-    /** Pilih jenis lencana dari teks status tim, mis. "Lolos ke Semifinal" atau "Tersingkir di fase grup". */
     public static Lencana dariStatus(String status) {
-        Jenis jenis = status.startsWith("Tersingkir") ? Jenis.GUGUR
-                : status.startsWith("Fase grup") || status.startsWith("Menunggu") ? Jenis.GRUP : Jenis.LOLOS;
-        return new Lencana(status, jenis);
+        if (status == null) {
+            return new Lencana("-", Jenis.MENUNGGU);
+        }
+        String up = status.toUpperCase();
+        if (up.contains("JUARA") || up.contains("LIVE") || up.contains("SEDANG BERTANDING")
+                || up.contains("TIM ANDA") || up.contains("BERLANGSUNG")
+                || up.contains("ELIGIBLE") || up.contains("CHECKMATE")
+                || up.contains("BERSERK") || up.contains("FLAME")) {
+            return new Lencana(status, Jenis.AKTIF_UTAMA);
+        }
+        if (up.contains("LOLOS") || up.contains("UPPER") || up.contains("AKTIF")
+                || up.contains("MENANG") || up.contains("MODE ALTERNATIF")) {
+            return new Lencana(status, Jenis.LOLOS);
+        }
+        if (up.contains("GUGUR") || up.contains("TERSINGKIR") || up.contains("SELESAI")
+                || up.contains("TERELIMINASI")) {
+            return new Lencana(status, Jenis.GUGUR);
+        }
+        if (up.contains("MENUNGGU JADWAL")) {
+            return new Lencana(status, Jenis.MENUNGGU);
+        }
+        return new Lencana(status, Jenis.MENUNGGU);
     }
 
     @Override
     public Dimension getPreferredSize() {
         FontMetrics fm = getFontMetrics(getFont());
-        return new Dimension(fm.stringWidth(teks) + 20, fm.getHeight() + 6);
+        return new Dimension(fm.stringWidth(teks) + 18, fm.getHeight() + 6);
     }
 
     @Override
@@ -45,24 +62,40 @@ public class Lencana extends JComponent {
     @Override
     protected void paintComponent(Graphics g0) {
         Graphics2D g = (Graphics2D) g0.create();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        Tema.enableAA(g);
         Color warnaTeks = Tema.TEKS;
-        if (jenis == Jenis.LOLOS) {
-            g.setColor(Tema.MERAH_TUA);
-            g.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-        } else if (jenis == Jenis.GRUP) {
-            g.setColor(Tema.MERAH_TUA);
-            g.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
-        } else {
-            g.setColor(Tema.ABU);
-            g.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-            warnaTeks = Tema.TEKS_REDUP;
+        int w = getWidth();
+        int h = getHeight();
+        switch (jenis) {
+            case AKTIF_UTAMA -> {
+                g.setColor(Tema.CRIMSON);
+                g.fillRoundRect(0, 0, w, h, 8, 8);
+                g.setColor(Tema.MERAH);
+                g.drawRoundRect(0, 0, w - 1, h - 1, 8, 8);
+            }
+            case LOLOS -> {
+                g.setColor(Tema.MARUN);
+                g.fillRoundRect(0, 0, w, h, 8, 8);
+                g.setColor(Tema.CRIMSON);
+                g.drawRoundRect(0, 0, w - 1, h - 1, 8, 8);
+            }
+            case GRUP, MENUNGGU -> {
+                g.setColor(Tema.MARUN);
+                g.drawRoundRect(0, 0, w - 1, h - 1, 8, 8);
+                warnaTeks = Tema.TEKS_REDUP;
+            }
+            case GUGUR -> {
+                g.setColor(Tema.KARTU_GUGUR);
+                g.fillRoundRect(0, 0, w, h, 8, 8);
+                g.setColor(Tema.BORDER_GUGUR);
+                g.drawRoundRect(0, 0, w - 1, h - 1, 8, 8);
+                warnaTeks = Tema.TEKS_GUGUR;
+            }
         }
         FontMetrics fm = g.getFontMetrics(getFont());
         g.setFont(getFont());
         g.setColor(warnaTeks);
-        g.drawString(teks, 10, (getHeight() + fm.getAscent() - fm.getDescent()) / 2);
+        g.drawString(teks, 9, (h + fm.getAscent() - fm.getDescent()) / 2);
         g.dispose();
     }
 }
