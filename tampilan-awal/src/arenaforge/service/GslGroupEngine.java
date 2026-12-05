@@ -32,8 +32,10 @@ public class GslGroupEngine implements StageEngine {
             FaseTurnamen fase,
             List<PesertaTurnamen> peserta,
             LocalDateTime waktuMulai) throws AturanTurnamenException {
-        if (peserta == null || peserta.size() < 4) {
-            throw new AturanTurnamenException("GSL Group Stage membutuhkan minimal 4 peserta per grup.");
+        if (peserta == null || peserta.size() < 4 || peserta.size() % 4 != 0) {
+            throw new AturanTurnamenException(
+                    "GSL Group Stage membutuhkan jumlah peserta kelipatan 4 per grup (4, 8, 16, dst; saat ini "
+                            + (peserta == null ? 0 : peserta.size()) + ").");
         }
         LocalDateTime start = waktuMulai != null ? waktuMulai : LocalDateTime.now().plusHours(2);
         int jmlGrup = Math.max(1, Math.min(fase.getJumlahGrupAtauPot(), peserta.size() / 4));

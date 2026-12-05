@@ -57,17 +57,18 @@ public class PanelGslGroup extends JPanel {
         PanelGulir container = new PanelGulir(null);
         container.setLayout(new BoxLayout(container, BoxLayout.Y_AXIS));
         container.setOpaque(false);
-        container.setBorder(Tema.padding(4, 4, 16, 4));
+        container.setBorder(Tema.padding(4, 4, 28, 4));
 
         // Info rule GSL
-        Kartu info = new Kartu(new BorderLayout(12, 4));
+        Kartu info = new Kartu(new BorderLayout(0, 4));
         info.warna(Tema.KARTU_NORMAL, Tema.BORDER_NORMAL);
         info.setBorder(Tema.padding(10, 14, 10, 14));
         info.setAlignmentX(0f);
-        info.add(Tema.label("Format GSL Group Stage (" + fase.getFormatBoAtauRonde() + ")", Font.BOLD, 13f), BorderLayout.WEST);
-        info.add(Tema.redup("Pemenang WIN = Seed #1 Lolos  |  Pemenang DEC = Seed #2 Lolos  |  Kalah ELIM & DEC = Gugur",
-                Font.PLAIN, 12f), BorderLayout.EAST);
-        info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
+        info.add(EllipsisLabel.bold("Format GSL Group Stage (" + fase.getFormatBoAtauRonde() + ")", 13f), BorderLayout.NORTH);
+        info.add(new TeksBungkus(
+                "Pemenang WIN = Seed #1 Lolos  |  Pemenang DEC = Seed #2 Lolos  |  Kalah ELIM & DEC = Gugur",
+                12f, Tema.TEKS_REDUP, 860), BorderLayout.SOUTH);
+        info.setMaximumSize(new Dimension(Integer.MAX_VALUE, Math.max(46, info.getPreferredSize().height)));
         container.add(info);
         container.add(Box.createVerticalStrut(12));
 
@@ -105,23 +106,23 @@ public class PanelGslGroup extends JPanel {
         Pertandingan dec = cariBySuffix(matches, "-DEC");
 
         // Header grup
-        JPanel top = new JPanel(new BorderLayout(8, 4));
-        top.setOpaque(false);
-        top.add(Tema.label(namaGrup + " — GSL Mini-Bracket (5 Match)", Font.BOLD, 15f), BorderLayout.WEST);
-
-        JPanel badges = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        badges.setOpaque(false);
+        EllipsisLabel lblGrupTitle = EllipsisLabel.bold(namaGrup + " — GSL Mini-Bracket (5 Match)", 15f);
+        JPanel badges = WrapLayout.panel(FlowLayout.RIGHT, 8, 4);
         String seed1 = win != null && win.isSelesai() && win.getPemenang() != null
                 ? win.getPemenang().getNamaTampilan() : "TBD";
         String seed2 = dec != null && dec.isSelesai() && dec.getPemenang() != null
                 ? dec.getPemenang().getNamaTampilan() : "TBD";
         badges.add(Lencana.dariStatus("Seed #1 LOLOS: " + seed1));
         badges.add(Lencana.dariStatus("Seed #2 LOLOS: " + seed2));
-        top.add(badges, BorderLayout.EAST);
+        ResponsiveHeaderPanel top = new ResponsiveHeaderPanel(lblGrupTitle, badges, 8, 6, 220);
         card.add(top, BorderLayout.NORTH);
 
         GslCanvas canvas = new GslCanvas(m1, m2, win, elim, dec, editable, highlightPesertaId, onMatchClick);
-        card.add(canvas, BorderLayout.CENTER);
+        javax.swing.JScrollPane canvasScroll = Tema.gulir(canvas);
+        canvasScroll.getViewport().setBackground(Tema.PERMUKAAN);
+        canvasScroll.setVerticalScrollBarPolicy(javax.swing.JScrollPane.VERTICAL_SCROLLBAR_NEVER);
+        canvasScroll.setPreferredSize(new Dimension(400, canvas.getPreferredSize().height + 14));
+        card.add(canvasScroll, BorderLayout.CENTER);
 
         // Ringkasan gugur di bawah
         List<String> gugur = new ArrayList<>();
@@ -229,28 +230,30 @@ public class PanelGslGroup extends JPanel {
         protected void paintComponent(Graphics g0) {
             super.paintComponent(g0);
             Graphics2D g = (Graphics2D) g0.create();
-            Tema.enableAA(g);
+            try {
+                Tema.enableAA(g);
 
-            // Header kolom ronde
-            g.setFont(Tema.font(Font.BOLD, 11f));
-            g.setColor(Tema.TEKS_REDUP);
-            g.drawString("OPENING MATCHES", PAD_X, 14);
-            g.drawString("WINNERS & ELIMINATION", PAD_X + BOX_W + COL_GAP, 14);
-            g.drawString("DECIDER (SEED #2)", PAD_X + 2 * (BOX_W + COL_GAP), 14);
+                // Header kolom ronde
+                g.setFont(Tema.font(Font.BOLD, 11f));
+                g.setColor(Tema.TEKS_REDUP);
+                g.drawString("OPENING MATCHES", PAD_X, 14);
+                g.drawString("WINNERS & ELIMINATION", PAD_X + BOX_W + COL_GAP, 14);
+                g.drawString("DECIDER (SEED #2)", PAD_X + 2 * (BOX_W + COL_GAP), 14);
 
-            // Garis penghubung solid (Menang) & dashed (Kalah)
-            connect(g, m1, win, false);
-            connect(g, m2, win, false);
-            connect(g, m1, elim, true);
-            connect(g, m2, elim, true);
-            connect(g, win, dec, true);
-            connect(g, elim, dec, false);
+                // Garis penghubung solid (Menang) & dashed (Kalah)
+                connect(g, m1, win, false);
+                connect(g, m2, win, false);
+                connect(g, m1, elim, true);
+                connect(g, m2, elim, true);
+                connect(g, win, dec, true);
+                connect(g, elim, dec, false);
 
-            for (Map.Entry<Pertandingan, Rectangle> en : boundsMap.entrySet()) {
-                drawMatchBox(g, en.getKey(), en.getValue());
+                for (Map.Entry<Pertandingan, Rectangle> en : boundsMap.entrySet()) {
+                    drawMatchBox(g, en.getKey(), en.getValue());
+                }
+            } finally {
+                g.dispose();
             }
-
-            g.dispose();
         }
 
         private void connect(Graphics2D g, Pertandingan from, Pertandingan to, boolean isLoserPath) {
@@ -286,7 +289,7 @@ public class PanelGslGroup extends JPanel {
             boolean isHover = m == hovered;
             boolean hasUser = highlightPesertaId != null && m.melibatkanPeserta(highlightPesertaId);
 
-            g.setColor(hasUser ? new Color(192, 0, 0, 50)
+            g.setColor(hasUser ? Tema.alpha(Tema.CRIMSON, 0.20f)
                     : isHover ? Tema.KARTU_HOVER : Tema.HITAM);
             g.fillRoundRect(r.x, r.y, r.width, r.height, 10, 10);
 
@@ -295,7 +298,7 @@ public class PanelGslGroup extends JPanel {
             g.drawRoundRect(r.x, r.y, r.width, r.height, 10, 10);
 
             // Header bar mini
-            g.setColor(new Color(112, 0, 0, 95));
+            g.setColor(Tema.alpha(Tema.MARUN, 0.38f));
             g.fillRoundRect(r.x + 1, r.y + 1, r.width - 2, 20, 8, 8);
             g.fillRect(r.x + 1, r.y + 11, r.width - 2, 10);
 

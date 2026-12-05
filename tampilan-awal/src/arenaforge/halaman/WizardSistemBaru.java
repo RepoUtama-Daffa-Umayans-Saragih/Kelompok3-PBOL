@@ -6,6 +6,7 @@ import arenaforge.dao.GameDAO;
 import arenaforge.dao.SistemTurnamenDAO;
 import arenaforge.model.AturanEliminasi;
 import arenaforge.model.AturanPoinPeringkat;
+import arenaforge.model.AturanTurnamenException;
 import arenaforge.model.FaseTurnamen;
 import arenaforge.model.GameProfile;
 import arenaforge.model.KategoriSistem;
@@ -19,34 +20,39 @@ import arenaforge.model.TipePeserta;
 import arenaforge.model.TipeSkor;
 import arenaforge.model.skor.SkorBattleRoyale;
 import arenaforge.service.StageEngineFactory;
+import arenaforge.service.TournamentService;
 import arenaforge.ui.ComboGelap;
 import arenaforge.ui.DbTask;
 import arenaforge.ui.Formulir;
 import arenaforge.ui.Isian;
 import arenaforge.ui.Kartu;
+import arenaforge.ui.PanelGulir;
 import arenaforge.ui.PanelStagePipeline;
 import arenaforge.ui.Pesan;
 import arenaforge.ui.RendererFactory;
+import arenaforge.ui.StepperAngka;
 import arenaforge.ui.TeksBungkus;
 import arenaforge.ui.ToastNotification;
 import arenaforge.ui.Tombol;
+import arenaforge.ui.icons.NavIcons;
+import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 import javax.swing.DefaultListModel;
-import javax.swing.JLabel;
+import javax.swing.JComponent;
 import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
-import javax.swing.SpinnerNumberModel;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.JTable;
 
@@ -56,8 +62,8 @@ import javax.swing.JTable;
  */
 public class WizardSistemBaru extends JPanel {
     private static final String[] STEP_NAMES = {"STEP1", "STEP2", "STEP3", "STEP4"};
-    private static final String[] STEP_LABELS = {
-        "1. Identitas Sistem", "2. Susun Fase", "3. Skor & Eliminasi", "4. Live Preview & Simpan"
+    private static final String[] STEP_TITLES = {
+        "Identitas", "Susun Fase", "Skor & Aturan", "Preview"
     };
 
     private final BiConsumer<GameProfile, SistemTurnamen> onSaved;
@@ -65,9 +71,9 @@ public class WizardSistemBaru extends JPanel {
 
     private final CardLayout cardLayout = new CardLayout();
     private final JPanel cards = new JPanel(cardLayout);
-    private final JLabel lblStepIndicator = Tema.label("", Font.BOLD, 13f);
-    private final Tombol btnPrev = new Tombol("← Kembali", Tombol.Jenis.KEDUA);
-    private final Tombol btnNext = new Tombol("Lanjut →", Tombol.Jenis.UTAMA);
+    private final StepperHeader stepperHeader = new StepperHeader();
+    private final Tombol btnPrev = new Tombol("Kembali", Tombol.Jenis.SECONDARY, NavIcons.arrowLeft(14, Tema.TEKS));
+    private final Tombol btnNext = new Tombol("Lanjut", Tombol.Jenis.PRIMARY, null, NavIcons.arrowRight(14, Tema.TEKS));
     private int currentStep = 0;
 
     // Step 1
@@ -76,8 +82,8 @@ public class WizardSistemBaru extends JPanel {
     private final JTextField tfDeskripsi = Isian.teks(32);
     private final ComboGelap<KategoriSistem> cbKategori = new ComboGelap<>(KategoriSistem.values());
     private final ComboGelap<String> cbModeOverride = new ComboGelap<>(new String[] {"Default Game", "TIM", "SOLO"});
-    private final JSpinner spIntiOvr = new JSpinner(new SpinnerNumberModel(0, 0, 10, 1));
-    private final JSpinner spCadOvr = new JSpinner(new SpinnerNumberModel(0, 0, 10, 1));
+    private final StepperAngka spIntiOvr = StepperAngka.bilanganBulat(0, 0, 10);
+    private final StepperAngka spCadOvr = StepperAngka.bilanganBulat(0, 0, 10);
     private final JTextField tfLabelModeOvr = Isian.teks(16);
     private final JTextField tfAturanKhusus = Isian.teks(28);
 
@@ -86,29 +92,29 @@ public class WizardSistemBaru extends JPanel {
     private final JList<FaseTurnamen> listFase = new JList<>(faseListModel);
     private final JTextField tfNamaFase = Isian.teks(18);
     private final ComboGelap<TipeFase> cbTipeFase = new ComboGelap<>(TipeFase.values());
-    private final JSpinner spKapasitas = new JSpinner(new SpinnerNumberModel(8, 2, 64, 1));
-    private final JSpinner spPerMatch = new JSpinner(new SpinnerNumberModel(2, 2, 64, 1));
-    private final JSpinner spJmlGrup = new JSpinner(new SpinnerNumberModel(2, 1, 16, 1));
+    private final StepperAngka spKapasitas = StepperAngka.bilanganBulat(8, 2, 64);
+    private final StepperAngka spPerMatch = StepperAngka.bilanganBulat(2, 2, 64);
+    private final StepperAngka spJmlGrup = StepperAngka.bilanganBulat(2, 1, 16);
     private final JTextField tfFormat = Isian.teks(12);
-    private final JSpinner spJmlRonde = new JSpinner(new SpinnerNumberModel(1, 1, 20, 1));
-    private final JSpinner spBatasLolos = new JSpinner(new SpinnerNumberModel(4, 1, 64, 1));
-    private final JSpinner spJumlahLeg = new JSpinner(new SpinnerNumberModel(1, 1, 2, 1));
+    private final StepperAngka spJmlRonde = StepperAngka.bilanganBulat(1, 1, 20);
+    private final StepperAngka spBatasLolos = StepperAngka.bilanganBulat(4, 1, 64);
+    private final StepperAngka spJumlahLeg = StepperAngka.bilanganBulat(1, 1, 2);
     private final JTextField tfFormatGF = Isian.teks(10);
     private final ComboGelap<ModeReseed> cbModeReseed = new ComboGelap<>(ModeReseed.values());
-    private final JSpinner spDurasiMenit = new JSpinner(new SpinnerNumberModel(0, 0, 360, 5));
+    private final StepperAngka spDurasiMenit = StepperAngka.bilanganBulat(0, 0, 360);
 
     // Step 3 (Aturan Skor & Poin Lobby)
     private final ComboGelap<FaseTurnamen> cbPilihFaseSkor = new ComboGelap<>();
     private final ComboGelap<TipeSkor> cbTipeSkor = new ComboGelap<>(TipeSkor.values());
     private final ComboGelap<AturanEliminasi> cbEliminasi = new ComboGelap<>(AturanEliminasi.values());
     private final JTextField tfTieBreaker = Isian.teks(26);
-    private final JSpinner spKillPoint = new JSpinner(new SpinnerNumberModel(1.0, 0.0, 10.0, 0.5));
-    private final JSpinner spPoinMenangGrup = new JSpinner(new SpinnerNumberModel(3.0, 0.0, 5.0, 0.5));
-    private final JSpinner spTargetMenangLolos = new JSpinner(new SpinnerNumberModel(0, 0, 7, 1));
-    private final JSpinner spBatasKalahGugur = new JSpinner(new SpinnerNumberModel(0, 0, 7, 1));
+    private final StepperAngka spKillPoint = StepperAngka.desimal(1.0, 0.0, 10.0, 0.5);
+    private final StepperAngka spPoinMenangGrup = StepperAngka.desimal(3.0, 0.0, 5.0, 0.5);
+    private final StepperAngka spTargetMenangLolos = StepperAngka.bilanganBulat(0, 0, 7);
+    private final StepperAngka spBatasKalahGugur = StepperAngka.bilanganBulat(0, 0, 7);
     private final ComboGelap<ModeKunciJuara> cbModeKunciJuara = new ComboGelap<>(ModeKunciJuara.values());
-    private final JSpinner spAmbangKunci = new JSpinner(new SpinnerNumberModel(0.0, 0.0, 200.0, 1.0));
-    private final JSpinner spMaksMatchKunci = new JSpinner(new SpinnerNumberModel(0, 0, 20, 1));
+    private final StepperAngka spAmbangKunci = StepperAngka.desimal(0.0, 0.0, 200.0, 1.0);
+    private final StepperAngka spMaksMatchKunci = StepperAngka.bilanganBulat(0, 0, 20);
     private final JTextField tfAturanTambahan = Isian.teks(24);
     private final DefaultTableModel modelPoin = new DefaultTableModel(new Object[] {"Peringkat", "Poin Placement"}, 0) {
         @Override
@@ -123,17 +129,23 @@ public class WizardSistemBaru extends JPanel {
     private final PanelStagePipeline previewPipeline = new PanelStagePipeline();
     private final JPanel previewCanvasBox = new JPanel(new BorderLayout());
     private boolean updatingForm;
+    private FaseTurnamen activeFaseStep2;
+    private FaseTurnamen activeFaseStep3;
 
     public WizardSistemBaru(GameProfile preselectedGame, BiConsumer<GameProfile, SistemTurnamen> onSaved, Runnable onCancel) {
         super(new BorderLayout(0, 16));
         this.onSaved = onSaved;
         this.onCancel = onCancel;
         setBackground(Tema.HITAM);
-        setBorder(Tema.padding(20, 26, 20, 26));
+        setBorder(Tema.padding(20, 24, 18, 24));
 
-        add(Kerangka.kepala("Wizard Pembuat Sistem Turnamen",
-                "Rancang alur multi-fase, aturan skor, dan sistem eliminasi kustom lalu simpan permanen ke MariaDB.",
-                lblStepIndicator), BorderLayout.NORTH);
+        JPanel topWizard = new JPanel(new BorderLayout(0, 10));
+        topWizard.setOpaque(false);
+        topWizard.add(Tema.kepalaHalaman("Wizard Pembuat Sistem Turnamen",
+                "Rancang alur multi-fase, aturan skor, dan sistem eliminasi kustom lalu simpan permanen ke MariaDB."),
+                BorderLayout.NORTH);
+        topWizard.add(stepperHeader, BorderLayout.SOUTH);
+        add(topWizard, BorderLayout.NORTH);
 
         cards.setOpaque(false);
         cards.add(buatStep1(), STEP_NAMES[0]);
@@ -142,7 +154,7 @@ public class WizardSistemBaru extends JPanel {
         cards.add(buatStep4(), STEP_NAMES[3]);
         add(cards, BorderLayout.CENTER);
 
-        Tombol btnBatal = new Tombol("Batalkan", Tombol.Jenis.KEDUA);
+        Tombol btnBatal = new Tombol("Batalkan", Tombol.Jenis.GHOST, NavIcons.close(14, Tema.TEKS_REDUP));
         btnBatal.addActionListener(e -> {
             if (onCancel != null) {
                 onCancel.run();
@@ -214,10 +226,13 @@ public class WizardSistemBaru extends JPanel {
                         "Contoh: \"MPL Hybrid + Bracket Reset\", \"Free Fire Lone Wolf 1v1\", atau \"Catur Olympiad 4 Papan\".",
                         12.5f, Tema.TEKS_REDUP, 540));
         Kartu card = Kerangka.kartu("Langkah 1 — Identitas & Mode Sistem Pertandingan", form);
-        JPanel wrap = new JPanel(new BorderLayout());
+        PanelGulir wrap = new PanelGulir(new BorderLayout());
         wrap.setOpaque(false);
-        wrap.add(Tema.gulir(card), BorderLayout.CENTER);
-        return wrap;
+        wrap.add(card, BorderLayout.NORTH);
+        JPanel outer = new JPanel(new BorderLayout());
+        outer.setOpaque(false);
+        outer.add(Tema.gulir(wrap), BorderLayout.CENTER);
+        return outer;
     }
 
     private JPanel buatStep2() {
@@ -226,19 +241,23 @@ public class WizardSistemBaru extends JPanel {
         listFase.setSelectionBackground(Tema.MARUN);
         listFase.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         listFase.addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) {
-                muatFaseKeForm(listFase.getSelectedValue());
+            if (!e.getValueIsAdjusting() && !updatingForm) {
+                FaseTurnamen selected = listFase.getSelectedValue();
+                if (activeFaseStep2 != null && activeFaseStep2 != selected) {
+                    simpanFormKeFase(activeFaseStep2, false);
+                }
+                muatFaseKeForm(selected);
             }
         });
 
-        Tombol btnAddFase = new Tombol("+ Tambah Fase", Tombol.Jenis.UTAMA);
-        Tombol btnDelFase = new Tombol("Hapus", Tombol.Jenis.KEDUA);
+        Tombol btnAddFase = new Tombol("Tambah Fase", Tombol.Jenis.PRIMARY, NavIcons.plus(14, Tema.TEKS));
+        Tombol btnDelFase = new Tombol("Hapus", Tombol.Jenis.DANGER_OUTLINE, NavIcons.trash(13, Tema.MERAH)).kecil();
         btnAddFase.addActionListener(e -> tambahFaseBaru());
         btnDelFase.addActionListener(e -> hapusFaseTerpilih());
 
         JPanel kiri = new JPanel(new BorderLayout(0, 10));
         kiri.setOpaque(false);
-        kiri.setPreferredSize(new Dimension(260, 0));
+        kiri.setPreferredSize(new Dimension(264, 0));
         kiri.add(Tema.gulir(listFase), BorderLayout.CENTER);
         kiri.add(Kerangka.barisTombol(btnDelFase, btnAddFase), BorderLayout.SOUTH);
 
@@ -259,7 +278,7 @@ public class WizardSistemBaru extends JPanel {
                 .tambah("Durasi Arena (Menit)", spDurasiMenit)
                 .tambah("Batas Lolos (Cutoff)", spBatasLolos);
 
-        Tombol btnTerapkan = new Tombol("Terapkan Perubahan Fase", Tombol.Jenis.KEDUA);
+        Tombol btnTerapkan = new Tombol("Terapkan Perubahan Fase", Tombol.Jenis.SECONDARY, NavIcons.check(14, Tema.TEKS));
         btnTerapkan.addActionListener(e -> simpanFormKeFaseTerpilih());
 
         JPanel kanan = new JPanel(new BorderLayout(0, 12));
@@ -277,7 +296,11 @@ public class WizardSistemBaru extends JPanel {
     private JPanel buatStep3() {
         cbPilihFaseSkor.addActionListener(e -> {
             if (!updatingForm) {
-                muatSkorFase((FaseTurnamen) cbPilihFaseSkor.getSelectedItem());
+                FaseTurnamen selected = (FaseTurnamen) cbPilihFaseSkor.getSelectedItem();
+                if (activeFaseStep3 != null && activeFaseStep3 != selected) {
+                    simpanSkorKeFase(activeFaseStep3, false);
+                }
+                muatSkorFase(selected);
             }
         });
         cbTipeSkor.addActionListener(e -> {
@@ -286,7 +309,7 @@ public class WizardSistemBaru extends JPanel {
             }
         });
 
-        Tombol btnTerapkanSkor = new Tombol("Simpan Aturan Fase Ini", Tombol.Jenis.UTAMA);
+        Tombol btnTerapkanSkor = new Tombol("Simpan Aturan Fase Ini", Tombol.Jenis.PRIMARY, NavIcons.check(14, Tema.TEKS));
         btnTerapkanSkor.addActionListener(e -> terapkanSkorKeFase());
 
         spPoinMenangGrup.setToolTipText("3.0 untuk Liga/FIFAe standar, 1.0 untuk MPL ID 1-Match-Point");
@@ -310,17 +333,21 @@ public class WizardSistemBaru extends JPanel {
                 .tambah("Maks Match Kunci Juara", spMaksMatchKunci)
                 .tambah("Token Aturan Tambahan", tfAturanTambahan);
 
-        tblPoin.setBackground(Tema.PERMUKAAN);
+        tblPoin.setBackground(Tema.SURFACE_1);
         tblPoin.setForeground(Tema.TEKS);
-        tblPoin.setRowHeight(24);
-        tblPoin.getTableHeader().setBackground(Tema.MARUN);
-        tblPoin.getTableHeader().setForeground(Tema.TEKS);
+        tblPoin.setGridColor(Tema.BORDER_HALUS);
+        tblPoin.setSelectionBackground(Tema.blend(Tema.CRIMSON, 0.30f));
+        tblPoin.setSelectionForeground(Tema.TEKS);
+        tblPoin.setRowHeight(32);
+        tblPoin.getTableHeader().setBackground(Tema.SURFACE_2);
+        tblPoin.getTableHeader().setForeground(Tema.TEKS_REDUP);
+        tblPoin.getTableHeader().setFont(Tema.fontTracked(Font.BOLD, 11f, 0.05f));
 
-        Tombol btnPreFF = new Tombol("FFWS (12T)", Tombol.Jenis.KEDUA);
-        Tombol btnPrePubg = new Tombol("S.U.P.E.R (16T)", Tombol.Jenis.KEDUA);
-        Tombol btnPreMcgg = new Tombol("MCGG (8P)", Tombol.Jenis.KEDUA);
-        Tombol btnPreFfSolo = new Tombol("FF Solo (48P)", Tombol.Jenis.KEDUA);
-        Tombol btnPrePubgSolo = new Tombol("PUBG Solo (60P)", Tombol.Jenis.KEDUA);
+        Tombol btnPreFF = new Tombol("FFWS (12T)", Tombol.Jenis.KEDUA).kecil();
+        Tombol btnPrePubg = new Tombol("S.U.P.E.R (16T)", Tombol.Jenis.KEDUA).kecil();
+        Tombol btnPreMcgg = new Tombol("MCGG (8P)", Tombol.Jenis.KEDUA).kecil();
+        Tombol btnPreFfSolo = new Tombol("FF Solo (48P)", Tombol.Jenis.KEDUA).kecil();
+        Tombol btnPrePubgSolo = new Tombol("PUBG Solo (60P)", Tombol.Jenis.KEDUA).kecil();
         btnPreFF.addActionListener(e -> isiPresetPlacement(new double[] {12, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0}, 1.0));
         btnPrePubg.addActionListener(e -> isiPresetPlacement(new double[] {10, 6, 5, 4, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0}, 1.0));
         btnPreMcgg.addActionListener(e -> isiPresetPlacement(new double[] {8, 7, 6, 5, 4, 3, 2, 1}, 0.0));
@@ -338,7 +365,7 @@ public class WizardSistemBaru extends JPanel {
         panelPlacementBox.setOpaque(false);
         panelPlacementBox.add(presetBar, BorderLayout.NORTH);
         JScrollPane spPoin = Tema.gulir(tblPoin);
-        spPoin.setPreferredSize(new Dimension(290, 180));
+        spPoin.setPreferredSize(new Dimension(320, 180));
         panelPlacementBox.add(spPoin, BorderLayout.CENTER);
 
         JPanel isi = new JPanel(new BorderLayout(16, 0));
@@ -391,6 +418,7 @@ public class WizardSistemBaru extends JPanel {
             Pesan.peringatan(this, "Hapus Fase", "Minimal harus ada 1 fase di dalam sistem turnamen.");
             return;
         }
+        activeFaseStep2 = null;
         faseListModel.remove(idx);
         for (int i = 0; i < faseListModel.size(); i++) {
             faseListModel.get(i).setUrutanFase(i + 1);
@@ -400,8 +428,10 @@ public class WizardSistemBaru extends JPanel {
 
     private void muatFaseKeForm(FaseTurnamen f) {
         if (f == null) {
+            activeFaseStep2 = null;
             return;
         }
+        activeFaseStep2 = f;
         updatingForm = true;
         tfNamaFase.setText(f.getNamaFase());
         cbTipeFase.setSelectedItem(f.getTipeFase());
@@ -419,28 +449,34 @@ public class WizardSistemBaru extends JPanel {
     }
 
     private void simpanFormKeFaseTerpilih() {
-        FaseTurnamen f = listFase.getSelectedValue();
+        simpanFormKeFase(listFase.getSelectedValue(), true);
+    }
+
+    private void simpanFormKeFase(FaseTurnamen f, boolean tampilkanNotif) {
         if (f == null) {
             return;
         }
         f.setNamaFase(tfNamaFase.getText().isBlank() ? "Fase " + f.getUrutanFase() : tfNamaFase.getText().trim());
         f.setTipeFase((TipeFase) cbTipeFase.getSelectedItem());
-        f.setKapasitasFase((Integer) spKapasitas.getValue());
-        f.setPesertaPerMatch((Integer) spPerMatch.getValue());
-        f.setJumlahGrupAtauPot((Integer) spJmlGrup.getValue());
+        f.setKapasitasFase(spKapasitas.getIntValue());
+        f.setPesertaPerMatch(spPerMatch.getIntValue());
+        f.setJumlahGrupAtauPot(spJmlGrup.getIntValue());
         f.setFormatBoAtauRonde(tfFormat.getText());
         f.setFormatGrandFinal(tfFormatGF.getText());
-        f.setJumlahLeg((Integer) spJumlahLeg.getValue());
-        f.setJumlahRonde((Integer) spJmlRonde.getValue());
+        f.setJumlahLeg(spJumlahLeg.getIntValue());
+        f.setJumlahRonde(spJmlRonde.getIntValue());
         f.setModeReseed((ModeReseed) cbModeReseed.getSelectedItem());
-        f.setDurasiMenit((Integer) spDurasiMenit.getValue());
-        f.setBatasLolos((Integer) spBatasLolos.getValue());
+        f.setDurasiMenit(spDurasiMenit.getIntValue());
+        f.setBatasLolos(spBatasLolos.getIntValue());
         listFase.repaint();
-        ToastNotification.tampil(this, "Konfigurasi " + f.getNamaFase() + " diperbarui.");
+        if (tampilkanNotif) {
+            ToastNotification.tampil(this, "Konfigurasi " + f.getNamaFase() + " diperbarui.");
+        }
     }
 
     private void muatStep3DariFaseList() {
         updatingForm = true;
+        activeFaseStep3 = null;
         cbPilihFaseSkor.removeAllItems();
         for (int i = 0; i < faseListModel.size(); i++) {
             cbPilihFaseSkor.addItem(faseListModel.get(i));
@@ -454,8 +490,10 @@ public class WizardSistemBaru extends JPanel {
 
     private void muatSkorFase(FaseTurnamen f) {
         if (f == null) {
+            activeFaseStep3 = null;
             return;
         }
+        activeFaseStep3 = f;
         updatingForm = true;
         cbTipeSkor.setSelectedItem(f.getTipeSkor());
         cbEliminasi.setSelectedItem(f.getAturanEliminasi());
@@ -511,25 +549,29 @@ public class WizardSistemBaru extends JPanel {
     }
 
     private boolean terapkanSkorKeFase() {
+        FaseTurnamen target = activeFaseStep3 != null ? activeFaseStep3 : (FaseTurnamen) cbPilihFaseSkor.getSelectedItem();
+        return simpanSkorKeFase(target, true);
+    }
+
+    private boolean simpanSkorKeFase(FaseTurnamen f, boolean tampilkanNotif) {
         if (tblPoin.isEditing() && tblPoin.getCellEditor() != null) {
             tblPoin.getCellEditor().stopCellEditing();
         }
-        FaseTurnamen f = (FaseTurnamen) cbPilihFaseSkor.getSelectedItem();
         if (f == null) {
             return true;
         }
         f.setTipeSkor((TipeSkor) cbTipeSkor.getSelectedItem());
         f.setAturanEliminasi((AturanEliminasi) cbEliminasi.getSelectedItem());
         f.setAturanTiebreaker(tfTieBreaker.getText());
-        f.setPoinMenangGrup(((Number) spPoinMenangGrup.getValue()).doubleValue());
-        f.setTargetMenangLolos((Integer) spTargetMenangLolos.getValue());
-        f.setBatasKalahGugur((Integer) spBatasKalahGugur.getValue());
+        f.setPoinMenangGrup(spPoinMenangGrup.getDoubleValue());
+        f.setTargetMenangLolos(spTargetMenangLolos.getIntValue());
+        f.setBatasKalahGugur(spBatasKalahGugur.getIntValue());
         f.setModeKunciJuara((ModeKunciJuara) cbModeKunciJuara.getSelectedItem());
-        f.setAmbangKunciJuara(((Number) spAmbangKunci.getValue()).doubleValue());
-        f.setMaksMatchKunci((Integer) spMaksMatchKunci.getValue());
+        f.setAmbangKunciJuara(spAmbangKunci.getDoubleValue());
+        f.setMaksMatchKunci(spMaksMatchKunci.getIntValue());
         f.setAturanTambahan(tfAturanTambahan.getText());
         if (f.getTipeSkor() == TipeSkor.SKOR_BATTLE_ROYALE || f.getTipeSkor() == TipeSkor.SKOR_SOLO_LOBBY) {
-            double kp = f.getTipeSkor() == TipeSkor.SKOR_BATTLE_ROYALE ? ((Number) spKillPoint.getValue()).doubleValue() : 0.0;
+            double kp = f.getTipeSkor() == TipeSkor.SKOR_BATTLE_ROYALE ? spKillPoint.getDoubleValue() : 0.0;
             List<AturanPoinPeringkat> list = new ArrayList<>();
             for (int i = 0; i < modelPoin.getRowCount(); i++) {
                 try {
@@ -549,7 +591,9 @@ public class WizardSistemBaru extends JPanel {
         } else {
             f.getDaftarPoinPeringkat().clear();
         }
-        ToastNotification.tampil(this, "Aturan skor untuk " + f.getNamaFase() + " disimpan.");
+        if (tampilkanNotif) {
+            ToastNotification.tampil(this, "Aturan skor untuk " + f.getNamaFase() + " disimpan.");
+        }
         return true;
     }
 
@@ -581,13 +625,23 @@ public class WizardSistemBaru extends JPanel {
         return list;
     }
 
+    public void pilihStepUji(int step) {
+        pindahStep(step);
+    }
+
     private void pindahStep(int step) {
+        if (currentStep == 1 && step != 1) {
+            simpanFormKeFase(activeFaseStep2, false);
+        } else if (currentStep == 2 && step != 2 && !simpanSkorKeFase(activeFaseStep3, false)) {
+            return;
+        }
         currentStep = Math.max(0, Math.min(3, step));
         cardLayout.show(cards, STEP_NAMES[currentStep]);
-        lblStepIndicator.setText(STEP_LABELS[currentStep]);
-        lblStepIndicator.setForeground(Tema.MERAH);
+        stepperHeader.setCurrentStep(currentStep);
         btnPrev.setEnabled(currentStep > 0);
-        btnNext.setText(currentStep == 3 ? "Simpan Sistem ke MariaDB" : "Lanjut →");
+        btnNext.setText(currentStep == 3 ? "Simpan Sistem ke MariaDB" : "Lanjut");
+        btnNext.setLeadingIcon(null);
+        btnNext.setTrailingIcon(currentStep == 3 ? NavIcons.check(14, Tema.TEKS) : NavIcons.arrowRight(14, Tema.TEKS));
         if (currentStep == 2) {
             muatStep3DariFaseList();
         } else if (currentStep == 3) {
@@ -603,10 +657,20 @@ public class WizardSistemBaru extends JPanel {
             }
             pindahStep(1);
         } else if (currentStep == 1) {
-            simpanFormKeFaseTerpilih();
+            simpanFormKeFase(activeFaseStep2 != null ? activeFaseStep2 : listFase.getSelectedValue(), false);
             pindahStep(2);
         } else if (currentStep == 2) {
-            if (terapkanSkorKeFase()) {
+            FaseTurnamen target = activeFaseStep3 != null ? activeFaseStep3 : (FaseTurnamen) cbPilihFaseSkor.getSelectedItem();
+            if (simpanSkorKeFase(target, false)) {
+                SistemTurnamen cek = bangunSistemDariForm();
+                if (cek != null) {
+                    try {
+                        TournamentService.validasiKonfigurasiSistem(cek);
+                    } catch (AturanTurnamenException ex) {
+                        Pesan.peringatan(this, "Konfigurasi Sistem Tidak Valid", ex.getMessage());
+                        return;
+                    }
+                }
                 pindahStep(3);
             }
         } else {
@@ -614,10 +678,10 @@ public class WizardSistemBaru extends JPanel {
         }
     }
 
-    private void simpanSistemKeDatabase() {
+    private SistemTurnamen bangunSistemDariForm() {
         GameProfile gp = (GameProfile) cbGame.getSelectedItem();
         if (gp == null) {
-            return;
+            return null;
         }
         SistemTurnamen sistem = new SistemTurnamen();
         sistem.setGameId(gp.getId());
@@ -630,8 +694,8 @@ public class WizardSistemBaru extends JPanel {
         } else if ("SOLO".equals(modeSel)) {
             sistem.setModePesertaOverride(TipePeserta.SOLO);
         }
-        int intiOvr = (Integer) spIntiOvr.getValue();
-        int cadOvr = (Integer) spCadOvr.getValue();
+        int intiOvr = spIntiOvr.getIntValue();
+        int cadOvr = spCadOvr.getIntValue();
         if (intiOvr > 0) {
             sistem.setJmlIntiOverride(intiOvr);
         }
@@ -643,6 +707,21 @@ public class WizardSistemBaru extends JPanel {
         sistem.setDibuatOleh(SessionContext.getCurrentUser() != null ? SessionContext.getCurrentUser().getId() : null);
         sistem.setBawaan(false);
         sistem.setDaftarFase(kumpulkanFase());
+        return sistem;
+    }
+
+    private void simpanSistemKeDatabase() {
+        GameProfile gp = (GameProfile) cbGame.getSelectedItem();
+        SistemTurnamen sistem = bangunSistemDariForm();
+        if (gp == null || sistem == null) {
+            return;
+        }
+        try {
+            TournamentService.validasiKonfigurasiSistem(sistem);
+        } catch (AturanTurnamenException ex) {
+            Pesan.peringatan(this, "Konfigurasi Sistem Tidak Valid", ex.getMessage());
+            return;
+        }
 
         DbTask.run(this, () -> new SistemTurnamenDAO().insertSistemLengkap(sistem), saved -> {
             ToastNotification.tampil(this, "Sistem \"" + saved.getNamaSistem() + "\" berhasil disimpan ke MariaDB!");
@@ -650,5 +729,73 @@ public class WizardSistemBaru extends JPanel {
                 onSaved.accept(gp, saved);
             }
         });
+    }
+
+    private static final class StepperHeader extends JComponent {
+        private int step = 0;
+
+        StepperHeader() {
+            setPreferredSize(new Dimension(480, 52));
+            setMinimumSize(new Dimension(320, 52));
+        }
+
+        void setCurrentStep(int step) {
+            this.step = step;
+            repaint();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g0) {
+            Graphics2D g = (Graphics2D) g0.create();
+            try {
+                Tema.enableAA(g);
+                int n = STEP_TITLES.length;
+                int padX = 36;
+                int stepW = (getWidth() - padX * 2) / (n - 1);
+                int cy = 17;
+                int r = 12;
+
+                for (int i = 0; i < n - 1; i++) {
+                    int x1 = padX + i * stepW + r + 4;
+                    int x2 = padX + (i + 1) * stepW - r - 4;
+                    g.setColor(i < step ? Tema.CRIMSON : Tema.BORDER_HALUS);
+                    g.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                    g.drawLine(x1, cy, x2, cy);
+                }
+
+                for (int i = 0; i < n; i++) {
+                    int cx = padX + i * stepW;
+                    boolean done = i < step;
+                    boolean active = i == step;
+                    if (active) {
+                        g.setColor(Tema.alpha(Tema.MERAH, 0.22f));
+                        g.fillOval(cx - r - 4, cy - r - 4, (r + 4) * 2, (r + 4) * 2);
+                    }
+                    g.setColor(done ? Tema.MARUN : active ? Tema.CRIMSON : Tema.SURFACE_2);
+                    g.fillOval(cx - r, cy - r, r * 2, r * 2);
+                    g.setColor(active ? Tema.MERAH : done ? Tema.CRIMSON : Tema.BORDER_HALUS);
+                    g.setStroke(new BasicStroke(active ? 1.6f : 1.1f));
+                    g.drawOval(cx - r, cy - r, r * 2, r * 2);
+
+                    if (done) {
+                        NavIcons.check(12, Tema.TEKS).paintIcon(this, g, cx - 6, cy - 6);
+                    } else {
+                        String num = String.valueOf(i + 1);
+                        g.setFont(Tema.font(Font.BOLD, 11f));
+                        g.setColor(active ? Tema.TEKS : Tema.TEKS_REDUP);
+                        FontMetrics fm = g.getFontMetrics();
+                        g.drawString(num, cx - fm.stringWidth(num) / 2, cy + (fm.getAscent() - fm.getDescent()) / 2);
+                    }
+
+                    String label = STEP_TITLES[i];
+                    g.setFont(Tema.font(active ? Font.BOLD : Font.PLAIN, 11f));
+                    g.setColor(active ? Tema.TEKS : done ? Tema.TEKS_REDUP : Tema.TEKS_GUGUR);
+                    FontMetrics fmL = g.getFontMetrics();
+                    g.drawString(label, cx - fmL.stringWidth(label) / 2, cy + r + 15);
+                }
+            } finally {
+                g.dispose();
+            }
+        }
     }
 }

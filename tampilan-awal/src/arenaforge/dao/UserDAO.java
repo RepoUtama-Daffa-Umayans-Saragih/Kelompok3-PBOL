@@ -90,7 +90,7 @@ public class UserDAO {
                 JOIN peserta_turnamen pt ON pt.id = h.peserta_id
                 LEFT JOIN teams t ON t.id = pt.team_id
                 LEFT JOIN team_members tm ON tm.team_id = t.id AND tm.user_id = ?
-                WHERE (pt.user_id = ? OR tm.user_id = ?) AND h.status_hasil <> 'MENUNGGU'
+                WHERE (pt.user_id = ? OR tm.user_id = ? OR t.kapten_user_id = ?) AND h.status_hasil <> 'MENUNGGU'
                 GROUP BY h.status_hasil
                 """;
         List<String> stats = new ArrayList<>();
@@ -99,6 +99,7 @@ public class UserDAO {
             ps.setInt(1, userId);
             ps.setInt(2, userId);
             ps.setInt(3, userId);
+            ps.setInt(4, userId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     stats.add(rs.getString("status_hasil") + ":" + rs.getInt("jml"));

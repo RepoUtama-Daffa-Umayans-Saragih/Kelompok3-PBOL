@@ -24,8 +24,10 @@ public class SkorGol implements AturanSkor {
 
     @Override
     public String getRingkasanAturan(FaseTurnamen fase) {
-        if (fase.getTipeFase() == TipeFase.KNOCKOUT || fase.getTipeFase() == TipeFase.GAUNTLET) {
-            if (fase.getJumlahLeg() >= 2) {
+        if (fase.getTipeFase() == TipeFase.KNOCKOUT
+                || fase.getTipeFase() == TipeFase.GAUNTLET
+                || fase.getTipeFase() == TipeFase.GSL_GROUP) {
+            if (fase.getJumlahLeg() >= 2 && fase.getTipeFase() != TipeFase.GSL_GROUP) {
                 return "2-Leg Agregat (No Away Goals) -> Golden Goal / Adu Penalti";
             }
             return "Skor Gol 1v1 + Extra Time / Golden Goal & Adu Penalti";
@@ -46,10 +48,14 @@ public class SkorGol implements AturanSkor {
         if (a == null || b == null || a.getPesertaId() == null || b.getPesertaId() == null) {
             throw new AturanTurnamenException("Kedua peserta wajib terisi sebelum input skor.");
         }
+        if (Math.abs(a.getSkorUtama() - Math.round(a.getSkorUtama())) > 1e-6
+                || Math.abs(b.getSkorUtama() - Math.round(b.getSkorUtama())) > 1e-6) {
+            throw new AturanTurnamenException("Skor gol wajib berupa bilangan bulat.");
+        }
         int g1A = (int) Math.round(a.getSkorUtama());
         int g1B = (int) Math.round(b.getSkorUtama());
-        if (g1A < 0 || g1B < 0) {
-            throw new AturanTurnamenException("Jumlah gol tidak boleh negatif.");
+        if (g1A < 0 || g1B < 0 || g1A > 30 || g1B > 30) {
+            throw new AturanTurnamenException("Jumlah gol per pertandingan harus berada dalam rentang 0 - 30.");
         }
 
         boolean twoLegKnockout = (fase.getTipeFase() == TipeFase.KNOCKOUT || fase.getTipeFase() == TipeFase.GAUNTLET)
@@ -57,10 +63,14 @@ public class SkorGol implements AturanSkor {
         int totalA = g1A;
         int totalB = g1B;
         if (twoLegKnockout) {
+            if (a.getSkorLeg2() != null && Math.abs(a.getSkorLeg2() - Math.round(a.getSkorLeg2())) > 1e-6
+                    || b.getSkorLeg2() != null && Math.abs(b.getSkorLeg2() - Math.round(b.getSkorLeg2())) > 1e-6) {
+                throw new AturanTurnamenException("Skor gol Leg 2 wajib berupa bilangan bulat.");
+            }
             int g2A = a.getSkorLeg2() != null ? (int) Math.round(a.getSkorLeg2()) : 0;
             int g2B = b.getSkorLeg2() != null ? (int) Math.round(b.getSkorLeg2()) : 0;
-            if (g2A < 0 || g2B < 0) {
-                throw new AturanTurnamenException("Skor gol Leg 2 tidak boleh negatif.");
+            if (g2A < 0 || g2B < 0 || g2A > 30 || g2B > 30) {
+                throw new AturanTurnamenException("Skor gol Leg 2 harus berada dalam rentang 0 - 30.");
             }
             a.setSkorLeg2((double) g2A);
             b.setSkorLeg2((double) g2B);
@@ -78,12 +88,14 @@ public class SkorGol implements AturanSkor {
         b.setGolMasuk(totalB);
         b.setGolKebobolan(totalA);
 
-        boolean wajibPemenang = fase.getTipeFase() == TipeFase.KNOCKOUT || fase.getTipeFase() == TipeFase.GAUNTLET;
+        boolean wajibPemenang = fase.getTipeFase() == TipeFase.KNOCKOUT
+                || fase.getTipeFase() == TipeFase.GAUNTLET
+                || fase.getTipeFase() == TipeFase.GSL_GROUP;
         if (wajibPemenang && totalA == totalB) {
             Integer penA = a.getSkorPenalti();
             Integer penB = b.getSkorPenalti();
-            if (penA == null || penB == null || penA < 0 || penB < 0 || penA.equals(penB)) {
-                throw new AturanTurnamenException("Babak gugur tidak boleh berakhir imbang — isi skor Adu Penalti / Golden Goal yang berbeda.");
+            if (penA == null || penB == null || penA < 0 || penB < 0 || penA > 30 || penB > 30 || penA.equals(penB)) {
+                throw new AturanTurnamenException("Babak gugur tidak boleh berakhir imbang — isi skor Adu Penalti / Golden Goal (0-30) yang berbeda.");
             }
             if (penA > penB) {
                 a.setStatusHasil(Hasil.MENANG);

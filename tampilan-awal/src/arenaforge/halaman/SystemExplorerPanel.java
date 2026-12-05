@@ -16,6 +16,7 @@ import arenaforge.service.StageEngine;
 import arenaforge.service.StageEngineFactory;
 import arenaforge.ui.ComboGelap;
 import arenaforge.ui.DbTask;
+import arenaforge.ui.EllipsisLabel;
 import arenaforge.ui.EmptyStatePanel;
 import arenaforge.ui.Isian;
 import arenaforge.ui.Kartu;
@@ -23,9 +24,14 @@ import arenaforge.ui.Lencana;
 import arenaforge.ui.PanelStagePipeline;
 import arenaforge.ui.Pesan;
 import arenaforge.ui.RendererFactory;
+import arenaforge.ui.ResponsiveGridPanel;
+import arenaforge.ui.ResponsiveHeaderPanel;
 import arenaforge.ui.TeksBungkus;
 import arenaforge.ui.ToastNotification;
 import arenaforge.ui.Tombol;
+import arenaforge.ui.WrapLayout;
+import arenaforge.ui.icons.GameIcons;
+import arenaforge.ui.icons.NavIcons;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -68,16 +74,17 @@ public class SystemExplorerPanel extends JPanel {
 
     private final DefaultListModel<SistemTurnamen> listModel = new DefaultListModel<>();
     private final JList<SistemTurnamen> listSistem = new JList<>(listModel);
-    private final JTextField tfCariSistem = Isian.teks(14);
+    private final JTextField tfCariSistem = Isian.teksDenganIkon(14, "Cari sistem, mode, atau aturan...", NavIcons.search(14, Tema.TEKS_REDUP));
     private final ComboGelap<String> cbKategoriFilter = new ComboGelap<>();
     private final JPanel panelKiriInfo = new JPanel(new BorderLayout(0, 12));
     private final JPanel panelKanan = new JPanel(new BorderLayout(0, 14));
     private final PanelStagePipeline pipeline = new PanelStagePipeline();
     private final JPanel previewHolder = new JPanel(new BorderLayout());
-    private final JPanel metricsGrid = new JPanel(new GridLayout(1, 4, 10, 0));
-    private final JLabel lblNamaSistem = Tema.label("Pilih Sistem", Font.BOLD, 20f);
-    private final JLabel lblDescSistem = Tema.redup("", Font.PLAIN, 12.5f);
-    private final JLabel lblAturanSistem = Tema.label("", Font.BOLD, 12f);
+    private final ResponsiveGridPanel metricsGrid = new ResponsiveGridPanel(145, 4, 10, 10);
+    private final JLabel lblGameBadgeKanan = new JLabel();
+    private final EllipsisLabel lblNamaSistem = EllipsisLabel.bold("Pilih Sistem", 19f);
+    private final TeksBungkus lblDescSistem = new TeksBungkus("", 12.5f, Tema.TEKS_REDUP, 640);
+    private final TeksBungkus lblAturanSistem = new TeksBungkus("", 12f, Tema.MERAH, 640);
     private Tombol btnHapusSistem;
     private Tombol btnAksiUtama;
 
@@ -98,15 +105,19 @@ public class SystemExplorerPanel extends JPanel {
         gbc.gridy = 0;
         gbc.weighty = 1.0;
 
+        JPanel panelKiri = buatPanelKiri();
+        panelKiri.setMinimumSize(new Dimension(240, 200));
         gbc.gridx = 0;
         gbc.weightx = 0.32;
         gbc.insets = new Insets(0, 0, 0, 14);
-        add(buatPanelKiri(), gbc);
+        add(panelKiri, gbc);
 
+        JPanel panelKananReady = buatPanelKanan();
+        panelKananReady.setMinimumSize(new Dimension(420, 200));
         gbc.gridx = 1;
         gbc.weightx = 0.68;
         gbc.insets = new Insets(0, 0, 0, 0);
-        add(buatPanelKanan(), gbc);
+        add(panelKananReady, gbc);
 
         muatGame(game);
     }
@@ -134,20 +145,24 @@ public class SystemExplorerPanel extends JPanel {
         this.game = gp;
         panelKiriInfo.removeAll();
         if (gp != null) {
-            Kartu info = new Kartu(new BorderLayout(0, 8));
+            lblGameBadgeKanan.setIcon(GameIcons.badgeIcon(gp.getKodeGame(), 40));
+            Kartu info = new Kartu(new BorderLayout(10, 8))
+                    .warna(Tema.SURFACE_1, Tema.BORDER_HALUS)
+                    .lengkung(12);
             info.setBorder(Tema.padding(14, 16, 14, 16));
-            JPanel head = new JPanel(new BorderLayout());
+            JPanel head = new JPanel(new BorderLayout(10, 0));
             head.setOpaque(false);
-            head.add(Tema.label(gp.getNamaGame(), Font.BOLD, 17f), BorderLayout.WEST);
-            head.add(new Lencana(gp.getBadgeMode(), Lencana.Jenis.LOLOS), BorderLayout.EAST);
+            EllipsisLabel lGame = EllipsisLabel.bold(gp.getNamaGame(), 16f);
+            head.add(new JLabel(GameIcons.badgeIcon(gp.getKodeGame(), 34)), BorderLayout.WEST);
+            head.add(lGame, BorderLayout.CENTER);
 
-            JPanel caps = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
-            caps.setOpaque(false);
+            JPanel caps = WrapLayout.panel(FlowLayout.LEFT, 6, 4);
+            caps.add(new Lencana(gp.getBadgeMode(), Lencana.Jenis.LOLOS));
             for (GameRole r : gp.getDaftarRole()) {
                 caps.add(new Lencana(r.getNamaRole(), Lencana.Jenis.MENUNGGU));
             }
             info.add(head, BorderLayout.NORTH);
-            info.add(Tema.redup("Roster: " + gp.deskripsiRoster(), Font.PLAIN, 12.5f), BorderLayout.CENTER);
+            info.add(EllipsisLabel.plain("Roster: " + gp.deskripsiRoster(), 12.5f, Tema.TEKS_REDUP), BorderLayout.CENTER);
             info.add(caps, BorderLayout.SOUTH);
             panelKiriInfo.add(info, BorderLayout.CENTER);
         }
@@ -255,19 +270,18 @@ public class SystemExplorerPanel extends JPanel {
         kiri.add(cardList, BorderLayout.CENTER);
 
         if (SessionContext.isPanitia()) {
-            Tombol btnBaru = new Tombol("+ Buat Sistem Baru", Tombol.Jenis.UTAMA);
+            Tombol btnBaru = new Tombol("Buat Sistem Baru", Tombol.Jenis.PRIMARY, NavIcons.plus(14, Tema.TEKS));
             btnBaru.addActionListener(e -> {
                 if (onOpenWizard != null) {
                     onOpenWizard.accept(game);
                 }
             });
-            btnHapusSistem = new Tombol("Hapus Custom", Tombol.Jenis.KEDUA);
+            btnHapusSistem = new Tombol("Hapus", Tombol.Jenis.DANGER_OUTLINE, NavIcons.trash(13, Tema.MERAH)).kecil();
             btnHapusSistem.addActionListener(e -> hapusSistemTerpilih());
 
-            JPanel bawah = new JPanel(new BorderLayout(8, 0));
-            bawah.setOpaque(false);
-            bawah.add(btnBaru, BorderLayout.CENTER);
-            bawah.add(btnHapusSistem, BorderLayout.EAST);
+            JPanel bawah = WrapLayout.panel(FlowLayout.LEFT, 8, 4);
+            bawah.add(btnBaru);
+            bawah.add(btnHapusSistem);
             kiri.add(bawah, BorderLayout.SOUTH);
         }
         return kiri;
@@ -276,25 +290,27 @@ public class SystemExplorerPanel extends JPanel {
     private JPanel buatPanelKanan() {
         panelKanan.setOpaque(false);
 
-        JPanel judulBox = new JPanel(new BorderLayout(10, 4));
-        judulBox.setOpaque(false);
         JPanel teks = new JPanel(new BorderLayout(0, 4));
         teks.setOpaque(false);
         teks.add(lblNamaSistem, BorderLayout.NORTH);
         teks.add(lblDescSistem, BorderLayout.CENTER);
-        lblAturanSistem.setForeground(Tema.MERAH);
+        lblAturanSistem.setFont(Tema.font(Font.BOLD, 12f));
         teks.add(lblAturanSistem, BorderLayout.SOUTH);
 
-        String ctaLabel = SessionContext.isPanitia() ? "Gunakan Sistem Ini →" : "Lihat Turnamen dengan Sistem Ini →";
-        btnAksiUtama = new Tombol(ctaLabel, Tombol.Jenis.UTAMA);
+        JPanel leftTitle = new JPanel(new BorderLayout(12, 0));
+        leftTitle.setOpaque(false);
+        leftTitle.add(lblGameBadgeKanan, BorderLayout.WEST);
+        leftTitle.add(teks, BorderLayout.CENTER);
+
+        String ctaLabel = SessionContext.isPanitia() ? "Gunakan Sistem Ini" : "Lihat Turnamen";
+        btnAksiUtama = new Tombol(ctaLabel, Tombol.Jenis.PRIMARY, null, NavIcons.arrowRight(14, Tema.TEKS));
         btnAksiUtama.addActionListener(e -> {
             SistemTurnamen sel = listSistem.getSelectedValue();
             if (sel != null && onActionSistem != null) {
                 onActionSistem.accept(game, sel);
             }
         });
-        judulBox.add(teks, BorderLayout.CENTER);
-        judulBox.add(btnAksiUtama, BorderLayout.EAST);
+        ResponsiveHeaderPanel judulBox = new ResponsiveHeaderPanel(leftTitle, btnAksiUtama, 12, 8, 240);
 
         metricsGrid.setOpaque(false);
 
@@ -388,8 +404,7 @@ public class SystemExplorerPanel extends JPanel {
     private Kartu buatMetrik(String judul, String isi) {
         Kartu k = new Kartu(new BorderLayout(0, 4)).lengkung(10);
         k.setBorder(Tema.padding(10, 12, 10, 12));
-        JLabel lblJ = Tema.label(judul, Font.BOLD, 10.5f);
-        lblJ.setForeground(Tema.MERAH);
+        EllipsisLabel lblJ = new EllipsisLabel(judul, Font.BOLD, 10.5f, Tema.MERAH);
         k.add(lblJ, BorderLayout.NORTH);
         k.add(new TeksBungkus(isi, 11.5f, Tema.TEKS, 180), BorderLayout.CENTER);
         return k;
@@ -429,18 +444,21 @@ public class SystemExplorerPanel extends JPanel {
             super.paintComponent(g0);
             if (selected) {
                 Graphics2D g = (Graphics2D) g0.create();
-                Tema.enableAA(g);
-                g.setColor(Tema.MERAH);
-                g.fillRoundRect(0, 5, 4, getHeight() - 10, 2, 2);
-                g.dispose();
+                try {
+                    Tema.enableAA(g);
+                    g.setColor(Tema.MERAH);
+                    g.fillRoundRect(0, 5, 4, getHeight() - 10, 2, 2);
+                } finally {
+                    g.dispose();
+                }
             }
         }
     }
 
     private static final class SistemCellRenderer implements ListCellRenderer<SistemTurnamen> {
         private final SistemItemPanel panel = new SistemItemPanel();
-        private final JLabel lblJudul = Tema.label("", Font.BOLD, 13.5f);
-        private final JLabel lblSub = Tema.redup("", Font.PLAIN, 11.5f);
+        private final EllipsisLabel lblJudul = EllipsisLabel.bold("", 13.5f);
+        private final EllipsisLabel lblSub = EllipsisLabel.plain("", 11.5f, Tema.TEKS_REDUP);
 
         SistemCellRenderer() {
             panel.add(lblJudul, BorderLayout.NORTH);
@@ -454,7 +472,7 @@ public class SystemExplorerPanel extends JPanel {
             String tag = value.isBawaan() ? "Bawaan" : "Custom";
             lblSub.setText(value.getKategoriSistem().getLabel() + " • " + value.getDaftarFase().size()
                     + " Fase • " + tag + " • Kuota " + value.getKuotaAwal());
-            panel.setBackground(isSelected ? Tema.PERMUKAAN_TERANG : Tema.PERMUKAAN);
+            panel.setBackground(isSelected ? Tema.SURFACE_2 : Tema.SURFACE_1);
             panel.setSelected(isSelected);
             lblJudul.setForeground(isSelected ? Tema.TEKS : Tema.TEKS_REDUP);
             return panel;

@@ -1,11 +1,13 @@
 package arenaforge.ui;
 
 import arenaforge.Tema;
+import java.awt.BasicStroke;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.RenderingHints;
+import java.awt.geom.Path2D;
 import javax.swing.BorderFactory;
 import javax.swing.ComboBoxModel;
 import javax.swing.DefaultListCellRenderer;
@@ -17,7 +19,7 @@ import javax.swing.plaf.basic.BasicComboBoxUI;
 import javax.swing.plaf.basic.BasicComboPopup;
 import javax.swing.plaf.basic.ComboPopup;
 
-/** JComboBox bertema gelap: panah merah, daftar hitam, pilihan marun. */
+/** ComboBox gelap modern (tinggi 40px, ikon chevron vektor murni Graphics2D). */
 public class ComboGelap<E> extends JComboBox<E> {
 
     public ComboGelap(E[] isi) {
@@ -37,75 +39,78 @@ public class ComboGelap<E> extends JComboBox<E> {
 
     private void mulai() {
         setUI(new UiCombo());
-        setBackground(Tema.PERMUKAAN);
+        setBackground(Tema.HITAM);
         setForeground(Tema.TEKS);
-        setFont(Tema.font(java.awt.Font.PLAIN, 14f));
-        setBorder(BorderFactory.createLineBorder(Tema.MARUN));
+        setFont(Tema.font(Font.PLAIN, 13.5f));
+        setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Tema.alpha(Tema.MARUN, 0.65f)),
+                BorderFactory.createEmptyBorder(4, 10, 4, 4)));
         setOpaque(true);
         setRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object nilai, int indeks,
                                                           boolean dipilih, boolean fokus) {
                 super.getListCellRendererComponent(list, nilai, indeks, dipilih, false);
-                setBackground(dipilih ? Tema.MARUN : Tema.PERMUKAAN);
-                setForeground(Tema.TEKS);
-                setBorder(BorderFactory.createEmptyBorder(5, 8, 5, 8));
+                setBackground(dipilih ? Tema.blend(Tema.MARUN, 0.45f) : Tema.PERMUKAAN);
+                setForeground(dipilih ? Tema.TEKS : Tema.TEKS_REDUP);
+                setBorder(BorderFactory.createEmptyBorder(7, 12, 7, 12));
                 return this;
             }
         });
     }
 
     @Override
+    public Dimension getPreferredSize() {
+        Dimension d = super.getPreferredSize();
+        return new Dimension(d.width, Math.max(40, d.height));
+    }
+
+    @Override
     public void updateUI() {
-        // Jangan kembali ke UI bawaan kalau tema diganti
-        setUI(new UiCombo());
+        // Pertahankan UiCombo kustom saat tema diperbarui
     }
 
     private static final class UiCombo extends BasicComboBoxUI {
         @Override
         protected JButton createArrowButton() {
-            JButton tombol = new JButton() {
+            JButton btn = new JButton() {
                 @Override
                 protected void paintComponent(Graphics g0) {
                     Graphics2D g = (Graphics2D) g0.create();
-                    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                    g.setColor(Tema.PERMUKAAN);
-                    g.fillRect(0, 0, getWidth(), getHeight());
-                    g.setColor(Tema.MERAH_TUA);
-                    int cx = getWidth() / 2;
-                    int cy = getHeight() / 2;
-                    g.fillPolygon(new int[] {cx - 5, cx + 5, cx}, new int[] {cy - 2, cy - 2, cy + 3}, 3);
-                    g.dispose();
+                    try {
+                        Tema.enableAA(g);
+                        int w = getWidth();
+                        int h = getHeight();
+                        g.setColor(getModel().isRollover() ? Tema.MERAH : Tema.TEKS_REDUP);
+                        g.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                        Path2D.Double chev = new Path2D.Double();
+                        chev.moveTo(w / 2.0 - 4.5, h / 2.0 - 2.0);
+                        chev.lineTo(w / 2.0, h / 2.0 + 2.5);
+                        chev.lineTo(w / 2.0 + 4.5, h / 2.0 - 2.0);
+                        g.draw(chev);
+                    } finally {
+                        g.dispose();
+                    }
                 }
             };
-            tombol.setBorder(BorderFactory.createEmptyBorder());
-            tombol.setPreferredSize(new Dimension(26, 0));
-            tombol.setFocusable(false);
-            return tombol;
+            btn.setContentAreaFilled(false);
+            btn.setBorderPainted(false);
+            btn.setFocusPainted(false);
+            btn.setOpaque(false);
+            btn.setPreferredSize(new Dimension(28, 32));
+            return btn;
         }
 
         @Override
         protected ComboPopup createPopup() {
-            return new BasicComboPopup(comboBox) {
+            BasicComboPopup popup = new BasicComboPopup(comboBox) {
                 @Override
                 protected JScrollPane createScroller() {
-                    JScrollPane gulir = GulirGelap.bungkus(list);
-                    gulir.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-                    return gulir;
-                }
-
-                @Override
-                public void show() {
-                    setBorder(BorderFactory.createLineBorder(Tema.MARUN));
-                    super.show();
+                    return GulirGelap.bungkus(list);
                 }
             };
-        }
-
-        @Override
-        public void paintCurrentValueBackground(Graphics g, java.awt.Rectangle batas, boolean fokus) {
-            g.setColor(Tema.PERMUKAAN);
-            g.fillRect(batas.x, batas.y, batas.width, batas.height);
+            popup.setBorder(BorderFactory.createLineBorder(Tema.CRIMSON));
+            return popup;
         }
     }
 }

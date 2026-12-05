@@ -176,6 +176,23 @@ public class TurnamenDAO {
         return map;
     }
 
+    public Turnamen cariByKode(String kode) throws SQLException {
+        if (kode == null || kode.isBlank()) {
+            return null;
+        }
+        String sql = "SELECT id FROM turnamen WHERE UPPER(TRIM(kode_turnamen)) = UPPER(TRIM(?)) LIMIT 1";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, kode.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return findByIdLengkap(rs.getInt("id"));
+                }
+            }
+        }
+        return null;
+    }
+
     public boolean kodeTurnamenDipakai(String kode) throws SQLException {
         String sql = "SELECT 1 FROM turnamen WHERE kode_turnamen = ?";
         try (Connection conn = DatabaseConnection.getConnection();

@@ -18,14 +18,19 @@ public class Formulir extends JPanel {
     }
 
     public Formulir tambah(String judul, JComponent isian) {
+        return tambah(Tema.label(judul, java.awt.Font.BOLD, 13f), isian);
+    }
+
+    public Formulir tambah(JComponent labelKiri, JComponent isian) {
         GridBagConstraints kiri = new GridBagConstraints();
         kiri.gridx = 0;
         kiri.gridy = baris;
         kiri.anchor = GridBagConstraints.WEST;
         kiri.insets = new Insets(6, 0, 6, 16);
-        JLabel label = Tema.label(judul, java.awt.Font.BOLD, 13f);
-        label.setLabelFor(isian);
-        add(label, kiri);
+        if (labelKiri instanceof JLabel lbl) {
+            lbl.setLabelFor(isian);
+        }
+        add(labelKiri, kiri);
 
         GridBagConstraints kanan = new GridBagConstraints();
         kanan.gridx = 1;

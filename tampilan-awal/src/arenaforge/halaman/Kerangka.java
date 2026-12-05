@@ -2,8 +2,10 @@ package arenaforge.halaman;
 
 import arenaforge.Tema;
 import arenaforge.ui.Kartu;
+import arenaforge.ui.ResponsiveHeaderPanel;
 import arenaforge.ui.TabelData;
 import arenaforge.ui.Tombol;
+import arenaforge.ui.WrapLayout;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -21,28 +23,22 @@ public final class Kerangka {
     }
 
     public static JPanel halaman() {
-        JPanel p = new JPanel(new BorderLayout(0, 16));
+        JPanel p = new JPanel(new BorderLayout(0, 18));
         p.setBackground(Tema.HITAM);
-        p.setBorder(Tema.padding(22, 26, 22, 26));
+        p.setBorder(Tema.padding(24, 28, 24, 28));
         return p;
     }
 
     public static JPanel kepala(String judul, String penjelasan, JComponent aksi) {
-        JPanel kepala = new JPanel(new BorderLayout(16, 0));
-        kepala.setOpaque(false);
-        kepala.add(Tema.kepalaHalaman(judul, penjelasan), BorderLayout.CENTER);
-        if (aksi != null) {
-            JPanel wadah = new JPanel(new BorderLayout());
-            wadah.setOpaque(false);
-            wadah.add(aksi, BorderLayout.NORTH);
-            kepala.add(wadah, BorderLayout.EAST);
+        JPanel kiri = Tema.kepalaHalaman(judul, penjelasan);
+        if (aksi == null) {
+            return kiri;
         }
-        return kepala;
+        return new ResponsiveHeaderPanel(kiri, aksi, 16, 8, 280);
     }
 
     public static JPanel barisTombol(Tombol... tombol) {
-        JPanel baris = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        baris.setOpaque(false);
+        JPanel baris = WrapLayout.panel(FlowLayout.RIGHT, 8, 4);
         for (Tombol t : tombol) {
             if (t != null) {
                 baris.add(t);
@@ -52,8 +48,10 @@ public final class Kerangka {
     }
 
     public static Kartu kartu(String judul, JComponent isi) {
-        Kartu kartu = new Kartu(new BorderLayout(0, 10));
-        kartu.setBorder(Tema.padding(14, 16, 14, 16));
+        Kartu kartu = new Kartu(new BorderLayout(0, 12))
+                .warna(Tema.SURFACE_1, Tema.BORDER_HALUS)
+                .lengkung(12);
+        kartu.setBorder(Tema.padding(16, 18, 16, 18));
         if (judul != null) {
             kartu.add(Tema.label(judul, Font.BOLD, 15f), BorderLayout.NORTH);
         }

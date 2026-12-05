@@ -10,22 +10,23 @@ import arenaforge.ui.Isian;
 import arenaforge.ui.Pesan;
 import arenaforge.ui.TeksBungkus;
 import arenaforge.ui.Tombol;
+import arenaforge.ui.icons.NavIcons;
+import arenaforge.ui.icons.StatusIcons;
 import java.awt.BorderLayout;
 import java.awt.Font;
 import java.awt.Window;
 import java.io.IOException;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 
 /** Dialog pengaturan host, port, nama database, username, dan password MariaDB. */
 public class DialogPengaturanDB extends FormDialog {
-    private final JTextField tfHost = Isian.teks(18);
-    private final JTextField tfPort = Isian.teks(8);
-    private final JTextField tfDb = Isian.teks(18);
-    private final JTextField tfUser = Isian.teks(18);
-    private final JPasswordField pfPass = Isian.sandi(18);
+    private final JTextField tfHost = Isian.teksDenganIkon(18, "localhost / IP", NavIcons.database(14, Tema.TEKS_REDUP));
+    private final JTextField tfPort = Isian.teks(8, "3306");
+    private final JTextField tfDb = Isian.teks(18, "arenaforge");
+    private final JTextField tfUser = Isian.teksDenganIkon(18, "root", NavIcons.user(14, Tema.TEKS_REDUP));
+    private final Isian.PasswordInput pfPass = Isian.sandiModern(18, "Kata sandi (opsional)", NavIcons.lock(14, Tema.TEKS_REDUP));
     private final JLabel lblHasilTest = Tema.redup("Klik Uji Koneksi untuk memastikan MariaDB aktif.", Font.PLAIN, 12f);
     private boolean tersimpan;
 
@@ -37,6 +38,9 @@ public class DialogPengaturanDB extends FormDialog {
         tfUser.setText(DatabaseConfig.getUser());
         pfPass.setText(DatabaseConfig.getPassword());
 
+        lblHasilTest.setIcon(StatusIcons.clock(13, Tema.TEKS_REDUP));
+        lblHasilTest.setIconTextGap(6);
+
         Formulir form = new Formulir()
                 .tambah("Host", tfHost)
                 .tambah("Port", tfPort)
@@ -46,16 +50,16 @@ public class DialogPengaturanDB extends FormDialog {
                 .tambahLebar(lblHasilTest)
                 .tambahLebar(new TeksBungkus(
                         "Pastikan database arenaforge sudah dibuat dan schema.sql + seed.sql telah diimpor ke MariaDB.",
-                        12f, Tema.TEKS_GUGUR, 380));
+                        12f, Tema.TEKS_GUGUR, 390));
 
         JPanel tengah = new JPanel(new BorderLayout());
         tengah.setOpaque(false);
         tengah.setBorder(Tema.padding(16, 22, 8, 22));
         tengah.add(form, BorderLayout.CENTER);
 
-        Tombol btnTest = new Tombol("Uji Koneksi", Tombol.Jenis.KEDUA);
-        Tombol btnSimpan = new Tombol("Simpan", Tombol.Jenis.UTAMA);
-        Tombol btnBatal = new Tombol("Batal", Tombol.Jenis.KEDUA);
+        Tombol btnTest = new Tombol("Uji Koneksi", Tombol.Jenis.SECONDARY, NavIcons.refresh(14, Tema.TEKS));
+        Tombol btnSimpan = new Tombol("Simpan", Tombol.Jenis.PRIMARY, NavIcons.check(14, Tema.TEKS));
+        Tombol btnBatal = new Tombol("Batal", Tombol.Jenis.GHOST);
         btnTest.addActionListener(e -> ujiKoneksi());
         btnSimpan.addActionListener(e -> simpan());
         btnBatal.addActionListener(e -> dispose());
@@ -82,12 +86,18 @@ public class DialogPengaturanDB extends FormDialog {
 
     private void ujiKoneksi() {
         terapkanInputKeConfig();
+        lblHasilTest.setIcon(StatusIcons.clock(13, Tema.TEKS_REDUP));
         lblHasilTest.setText("Menguji koneksi ke MariaDB...");
         lblHasilTest.setForeground(Tema.TEKS_REDUP);
         DbTask.run(this, DatabaseConnection::testConnection, status -> {
-            lblHasilTest.setText(status.terhubung() ? status.pesan() : "Gagal terhubung.");
-            lblHasilTest.setForeground(status.terhubung() ? Tema.TEKS : Tema.MERAH);
-            if (!status.terhubung()) {
+            if (status.terhubung()) {
+                lblHasilTest.setIcon(StatusIcons.checkCircle(14, Tema.TEKS));
+                lblHasilTest.setText(status.pesan());
+                lblHasilTest.setForeground(Tema.TEKS);
+            } else {
+                lblHasilTest.setIcon(StatusIcons.xCircle(14, Tema.MERAH));
+                lblHasilTest.setText("Gagal terhubung ke server.");
+                lblHasilTest.setForeground(Tema.MERAH);
                 Pesan.peringatan(this, "Uji Koneksi Gagal", status.pesan());
             }
         });

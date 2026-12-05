@@ -15,6 +15,7 @@ import arenaforge.model.UserAccount;
 import arenaforge.ui.ComboGelap;
 import arenaforge.ui.DaftarGelap;
 import arenaforge.ui.DbTask;
+import arenaforge.ui.EllipsisLabel;
 import arenaforge.ui.FormDialog;
 import arenaforge.ui.Formulir;
 import arenaforge.ui.IkonPilihan;
@@ -24,32 +25,42 @@ import arenaforge.ui.Pesan;
 import arenaforge.ui.TabelData;
 import arenaforge.ui.ToastNotification;
 import arenaforge.ui.Tombol;
+import arenaforge.ui.WrapLayout;
+import arenaforge.ui.icons.GameIcons;
+import arenaforge.ui.icons.NavIcons;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Window;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
 /**
  * Halaman Data Tim & Player (Menu ke-4 Panitia):
  * Kelola tim, anggota roster + role resmi game, dan akun player yang tersimpan di MariaDB.
  */
 public class TimDanPlayerPanel extends JPanel {
+    private final JTextField tfCariTim = Isian.teksDenganIkon(14, "Cari nama atau tag tim...", NavIcons.search(14, Tema.TEKS_REDUP));
     private final DaftarGelap<Team> daftarTeam = new DaftarGelap<>(Team::getNamaTim,
             t -> t.getNamaGame() + " • " + t.getRoster().size() + " pemain");
     private final TabelData tabelRoster = new TabelData("Nickname", "Role", "Status", "User ID")
             .lebarKolom(0, 180).lebarKolom(1, 140).lebarKolom(2, 110);
-    private final JLabel lblNama = Tema.label("Pilih Tim", Font.BOLD, 19f);
-    private final JLabel lblInfo = Tema.redup("", Font.PLAIN, 12.5f);
-    private final JPanel badgePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+    private final JLabel lblGameBadge = new JLabel();
+    private final EllipsisLabel lblNama = EllipsisLabel.bold("Pilih Tim", 19f);
+    private final EllipsisLabel lblInfo = EllipsisLabel.plain("", 12.5f, Tema.TEKS_REDUP);
+    private final JPanel badgePanel = WrapLayout.panel(FlowLayout.LEFT, 6, 4);
 
+    private List<Team> cachedTeams = List.of();
     private List<GameProfile> games = List.of();
     private List<UserAccount> players = List.of();
 
@@ -57,13 +68,17 @@ public class TimDanPlayerPanel extends JPanel {
     }
 
     public TimDanPlayerPanel() {
-        super(new BorderLayout(0, 16));
-        setBackground(Tema.HITAM);
-        setBorder(Tema.padding(22, 26, 22, 26));
+        this(true);
+    }
 
-        Tombol btnBuatTim = new Tombol("+ Buat Tim", Tombol.Jenis.UTAMA);
+    public TimDanPlayerPanel(boolean autoLoad) {
+        super(new BorderLayout(0, 18));
+        setBackground(Tema.HITAM);
+        setBorder(Tema.padding(20, 22, 18, 22));
+
+        Tombol btnBuatTim = new Tombol("Buat Tim", Tombol.Jenis.PRIMARY, NavIcons.plus(14, Tema.TEKS));
         btnBuatTim.addActionListener(e -> buatTim());
-        Tombol btnHapusTim = new Tombol("Hapus Tim", Tombol.Jenis.KEDUA);
+        Tombol btnHapusTim = new Tombol("Hapus Tim", Tombol.Jenis.DANGER_OUTLINE, NavIcons.trash(14, Tema.MERAH));
         btnHapusTim.addActionListener(e -> hapusTim());
 
         boolean panitia = SessionContext.isPanitia();
@@ -79,22 +94,37 @@ public class TimDanPlayerPanel extends JPanel {
                 tampilkanDetail(daftarTeam.getSelectedValue());
             }
         });
-        JScrollPane gulirList = Tema.gulir(daftarTeam);
-        gulirList.getViewport().setBackground(Tema.PERMUKAAN);
-        gulirList.setPreferredSize(new Dimension(280, 0));
+        tfCariTim.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { terapkanFilter(0); }
+            @Override public void removeUpdate(DocumentEvent e) { terapkanFilter(0); }
+            @Override public void changedUpdate(DocumentEvent e) { terapkanFilter(0); }
+        });
 
-        badgePanel.setOpaque(false);
-        JPanel headDetail = new JPanel(new BorderLayout(0, 4));
+        JScrollPane gulirList = Tema.gulir(daftarTeam);
+        gulirList.getViewport().setBackground(Tema.SURFACE_1);
+
+        JPanel kiriBox = new JPanel(new BorderLayout(0, 10));
+        kiriBox.setOpaque(false);
+        kiriBox.setPreferredSize(new Dimension(260, 0));
+        kiriBox.add(tfCariTim, BorderLayout.NORTH);
+        kiriBox.add(gulirList, BorderLayout.CENTER);
+
+        JPanel titleCol = new JPanel(new BorderLayout(0, 4));
+        titleCol.setOpaque(false);
+        titleCol.add(lblNama, BorderLayout.NORTH);
+        titleCol.add(lblInfo, BorderLayout.CENTER);
+        titleCol.add(badgePanel, BorderLayout.SOUTH);
+
+        JPanel headDetail = new JPanel(new BorderLayout(12, 0));
         headDetail.setOpaque(false);
-        headDetail.add(lblNama, BorderLayout.NORTH);
-        headDetail.add(lblInfo, BorderLayout.CENTER);
-        headDetail.add(badgePanel, BorderLayout.SOUTH);
+        headDetail.add(lblGameBadge, BorderLayout.WEST);
+        headDetail.add(titleCol, BorderLayout.CENTER);
 
         JScrollPane gulirRoster = Tema.gulir(tabelRoster);
-        gulirRoster.getViewport().setBackground(Tema.PERMUKAAN);
+        gulirRoster.getViewport().setBackground(Tema.SURFACE_1);
 
-        Tombol btnTambahAnggota = new Tombol("+ Tambah Anggota", Tombol.Jenis.UTAMA);
-        Tombol btnHapusAnggota = new Tombol("Keluarkan Anggota", Tombol.Jenis.KEDUA);
+        Tombol btnTambahAnggota = new Tombol("Tambah Anggota", Tombol.Jenis.PRIMARY, NavIcons.plus(14, Tema.TEKS));
+        Tombol btnHapusAnggota = new Tombol("Keluarkan Anggota", Tombol.Jenis.DANGER_OUTLINE, NavIcons.trash(14, Tema.MERAH));
         btnTambahAnggota.setEnabled(panitia);
         btnHapusAnggota.setEnabled(panitia);
         btnTambahAnggota.addActionListener(e -> tambahAnggota());
@@ -108,11 +138,20 @@ public class TimDanPlayerPanel extends JPanel {
 
         JPanel split = new JPanel(new BorderLayout(16, 0));
         split.setOpaque(false);
-        split.add(Kerangka.kartu("Daftar Tim", gulirList), BorderLayout.WEST);
+        split.add(Kerangka.kartu("Daftar Tim", kiriBox), BorderLayout.WEST);
         split.add(Kerangka.kartu("Detail Roster Tim", kanan), BorderLayout.CENTER);
         add(split, BorderLayout.CENTER);
 
-        muatData(0);
+        if (autoLoad) {
+            muatData(0);
+        }
+    }
+
+    public final void setDataUji(List<Team> teams, List<GameProfile> games, List<UserAccount> players) {
+        this.games = games == null ? List.of() : new ArrayList<>(games);
+        this.players = players == null ? List.of() : new ArrayList<>(players);
+        this.cachedTeams = teams == null ? List.of() : new ArrayList<>(teams);
+        terapkanFilter(0);
     }
 
     private void muatData(int selectTeamId) {
@@ -124,31 +163,44 @@ public class TimDanPlayerPanel extends JPanel {
         }, bundle -> {
             this.games = bundle.games();
             this.players = bundle.players();
-            daftarTeam.modelIsi().clear();
-            int targetIdx = 0;
-            for (int i = 0; i < bundle.teams().size(); i++) {
-                Team t = bundle.teams().get(i);
-                daftarTeam.modelIsi().addElement(t);
-                if (t.getId() == selectTeamId) {
-                    targetIdx = i;
-                }
-            }
-            if (!bundle.teams().isEmpty()) {
-                daftarTeam.setSelectedIndex(targetIdx);
-            } else {
-                tampilkanDetail(null);
-            }
+            this.cachedTeams = bundle.teams();
+            terapkanFilter(selectTeamId);
         });
+    }
+
+    private void terapkanFilter(int selectTeamId) {
+        String kw = tfCariTim.getText() == null ? "" : tfCariTim.getText().trim().toLowerCase(Locale.ROOT);
+        daftarTeam.modelIsi().clear();
+        int targetIdx = 0;
+        int idx = 0;
+        for (Team t : cachedTeams) {
+            String gab = (t.getNamaTim() + " " + t.getTagTim() + " " + t.getNamaGame()).toLowerCase(Locale.ROOT);
+            if (!kw.isEmpty() && !gab.contains(kw)) {
+                continue;
+            }
+            daftarTeam.modelIsi().addElement(t);
+            if (t.getId() == selectTeamId) {
+                targetIdx = idx;
+            }
+            idx++;
+        }
+        if (daftarTeam.modelIsi().size() > 0) {
+            daftarTeam.setSelectedIndex(targetIdx);
+        } else {
+            tampilkanDetail(null);
+        }
     }
 
     private void tampilkanDetail(Team t) {
         tabelRoster.kosongkan();
         badgePanel.removeAll();
         if (t == null) {
+            lblGameBadge.setIcon(null);
             lblNama.setText("Belum Ada Tim Dipilih");
             lblInfo.setText("Pilih tim di daftar sebelah kiri atau buat tim baru.");
         } else {
             GameProfile gp = cariGame(t.getGameId());
+            lblGameBadge.setIcon(GameIcons.badgeIcon(gp != null ? gp.getKodeGame() : "", 44));
             lblNama.setText(t.getNamaTim() + (t.getTagTim().isBlank() ? "" : " [" + t.getTagTim() + "]"));
             lblInfo.setText(t.getNamaGame() + "  •  Syarat: " + (gp != null ? gp.deskripsiRoster() : "-"));
             for (TeamMember m : t.getRoster()) {
@@ -291,8 +343,8 @@ public class TimDanPlayerPanel extends JPanel {
             isi.setBorder(Tema.padding(16, 22, 8, 22));
             isi.add(form, BorderLayout.CENTER);
 
-            Tombol btnSimpan = new Tombol("Simpan Tim", Tombol.Jenis.UTAMA);
-            Tombol btnBatal = new Tombol("Batal", Tombol.Jenis.KEDUA);
+            Tombol btnSimpan = new Tombol("Simpan Tim", Tombol.Jenis.PRIMARY, NavIcons.check(14, Tema.TEKS));
+            Tombol btnBatal = new Tombol("Batal", Tombol.Jenis.GHOST);
             btnBatal.addActionListener(e -> dispose());
             btnSimpan.addActionListener(e -> {
                 if (tfNama.getText().isBlank() || tfTag.getText().isBlank()) {
@@ -345,8 +397,8 @@ public class TimDanPlayerPanel extends JPanel {
             isi.setBorder(Tema.padding(16, 22, 8, 22));
             isi.add(form, BorderLayout.CENTER);
 
-            Tombol btnSimpan = new Tombol("Tambahkan", Tombol.Jenis.UTAMA);
-            Tombol btnBatal = new Tombol("Batal", Tombol.Jenis.KEDUA);
+            Tombol btnSimpan = new Tombol("Tambahkan", Tombol.Jenis.PRIMARY, NavIcons.check(14, Tema.TEKS));
+            Tombol btnBatal = new Tombol("Batal", Tombol.Jenis.GHOST);
             btnBatal.addActionListener(e -> dispose());
             btnSimpan.addActionListener(e -> {
                 if (tfNick.getText().isBlank()) {

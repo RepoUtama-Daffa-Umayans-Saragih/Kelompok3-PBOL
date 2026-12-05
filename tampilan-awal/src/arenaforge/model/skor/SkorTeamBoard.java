@@ -9,6 +9,9 @@ import arenaforge.model.Pertandingan;
 import arenaforge.model.StatusMatch;
 import arenaforge.model.TipeSkor;
 import java.util.Comparator;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Strategi skor Team Match Series (FIDE Team Chess Olympiad 4 Papan / IFeL Multi-Mode):
@@ -20,6 +23,28 @@ public class SkorTeamBoard implements AturanSkor {
     @Override
     public TipeSkor getTipeSkor() {
         return TipeSkor.SKOR_TEAM_BOARD;
+    }
+
+    private static final Pattern POLA_PAPAN = Pattern.compile("(\\d+)\\s*PAPAN", Pattern.CASE_INSENSITIVE);
+
+    public static int parseJumlahPapan(FaseTurnamen fase) {
+        if (fase == null) {
+            return 0;
+        }
+        if (fase.hasAturanTambahan("FOUR_BOARDS")) {
+            return 4;
+        }
+        String fmt = fase.getFormatBoAtauRonde();
+        if (fmt != null && !fmt.isBlank()) {
+            Matcher m = POLA_PAPAN.matcher(fmt.toUpperCase(Locale.ROOT));
+            if (m.find()) {
+                int n = Integer.parseInt(m.group(1));
+                if (n >= 2 && n <= 16) {
+                    return n;
+                }
+            }
+        }
+        return 0;
     }
 
     @Override
@@ -40,9 +65,21 @@ public class SkorTeamBoard implements AturanSkor {
         }
         double ba = a.getSkorUtama();
         double bb = b.getSkorUtama();
-        if (ba < 0 || bb < 0 || ba + bb <= 0) {
-            throw new AturanTurnamenException("Skor Board/Series tidak valid (minimal total > 0).");
+        if (Math.abs(ba * 2.0 - Math.round(ba * 2.0)) > 1e-6
+                || Math.abs(bb * 2.0 - Math.round(bb * 2.0)) > 1e-6
+                || ba < 0 || bb < 0 || ba + bb <= 0 || ba + bb > 32.0) {
+            throw new AturanTurnamenException("Skor Board/Series harus kelipatan 0.5 dalam rentang total > 0 s.d. 32.");
         }
+        int papanTetap = parseJumlahPapan(fase);
+        if (papanTetap > 0 && Math.abs((ba + bb) - papanTetap) > 1e-6) {
+            throw new AturanTurnamenException(
+                    "Match " + papanTetap + " Papan wajib berjumlah tepat " + papanTetap
+                            + ".0 poin board (contoh: 2.5 - 1.5 atau 2.0 - 2.0).");
+        }
+        ba = Math.round(ba * 2.0) / 2.0;
+        bb = Math.round(bb * 2.0) / 2.0;
+        a.setSkorUtama(ba);
+        b.setSkorUtama(bb);
 
         double winMp = fase.getPoinMenangGrup() > 0 ? fase.getPoinMenangGrup() : 2.0;
         if (Math.abs(ba - bb) < 1e-6) {

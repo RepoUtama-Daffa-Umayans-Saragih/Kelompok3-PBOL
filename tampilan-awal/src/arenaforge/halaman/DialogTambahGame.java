@@ -10,23 +10,23 @@ import arenaforge.ui.FormDialog;
 import arenaforge.ui.Formulir;
 import arenaforge.ui.Isian;
 import arenaforge.ui.Pesan;
+import arenaforge.ui.StepperAngka;
 import arenaforge.ui.Tombol;
+import arenaforge.ui.icons.NavIcons;
 import java.awt.BorderLayout;
 import java.awt.Window;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JPanel;
-import javax.swing.JSpinner;
 import javax.swing.JTextField;
-import javax.swing.SpinnerNumberModel;
 
 /** Dialog Panitia untuk menambahkan master Game baru beserta daftar Role ke MariaDB. */
 public class DialogTambahGame extends FormDialog {
     private final JTextField tfKode = Isian.teks(10);
     private final JTextField tfNama = Isian.teks(20);
     private final ComboGelap<TipePeserta> cbTipe = new ComboGelap<>(TipePeserta.values());
-    private final JSpinner spInti = new JSpinner(new SpinnerNumberModel(5, 1, 10, 1));
-    private final JSpinner spCadangan = new JSpinner(new SpinnerNumberModel(2, 0, 5, 1));
+    private final StepperAngka stInti = StepperAngka.bilanganBulat(5, 1, 10);
+    private final StepperAngka stCadangan = StepperAngka.bilanganBulat(2, 0, 5);
     private final JTextField tfBadge = Isian.teks(16);
     private final JTextField tfRoles = Isian.teks(24);
     private final JTextField tfDeskripsi = Isian.teks(24);
@@ -40,10 +40,10 @@ public class DialogTambahGame extends FormDialog {
 
         cbTipe.addActionListener(e -> {
             boolean solo = cbTipe.getSelectedItem() == TipePeserta.SOLO;
-            spInti.setValue(solo ? 1 : 5);
-            spCadangan.setValue(solo ? 0 : 2);
-            spInti.setEnabled(!solo);
-            spCadangan.setEnabled(!solo);
+            stInti.setValue(solo ? 1 : 5);
+            stCadangan.setValue(solo ? 0 : 2);
+            stInti.setEnabled(!solo);
+            stCadangan.setEnabled(!solo);
             tfBadge.setText(solo ? "1v1 Solo" : "5v5 Tim");
             if (solo) {
                 tfRoles.setText("Pemain (Solo)");
@@ -54,8 +54,8 @@ public class DialogTambahGame extends FormDialog {
                 .tambah("Kode Game", tfKode)
                 .tambah("Nama Game", tfNama)
                 .tambah("Mode Peserta", cbTipe)
-                .tambah("Pemain Inti", spInti)
-                .tambah("Maks Cadangan", spCadangan)
+                .tambah("Pemain Inti", stInti)
+                .tambah("Maks Cadangan", stCadangan)
                 .tambah("Badge Mode", tfBadge)
                 .tambah("Role (pisah koma)", tfRoles)
                 .tambah("Deskripsi", tfDeskripsi);
@@ -65,8 +65,8 @@ public class DialogTambahGame extends FormDialog {
         isi.setBorder(Tema.padding(16, 22, 8, 22));
         isi.add(form, BorderLayout.CENTER);
 
-        Tombol btnSimpan = new Tombol("Simpan ke DB", Tombol.Jenis.UTAMA);
-        Tombol btnBatal = new Tombol("Batal", Tombol.Jenis.KEDUA);
+        Tombol btnSimpan = new Tombol("Simpan ke DB", Tombol.Jenis.PRIMARY, NavIcons.check(14, Tema.TEKS));
+        Tombol btnBatal = new Tombol("Batal", Tombol.Jenis.GHOST);
         btnSimpan.addActionListener(e -> simpan());
         btnBatal.addActionListener(e -> dispose());
 
@@ -104,8 +104,8 @@ public class DialogTambahGame extends FormDialog {
         gp.setKodeGame(kode);
         gp.setNamaGame(nama);
         gp.setTipePeserta((TipePeserta) cbTipe.getSelectedItem());
-        gp.setJumlahInti((Integer) spInti.getValue());
-        gp.setMaksCadangan((Integer) spCadangan.getValue());
+        gp.setJumlahInti(stInti.getIntValue());
+        gp.setMaksCadangan(stCadangan.getIntValue());
         gp.setBadgeMode(badge.isEmpty() ? gp.deskripsiRoster() : badge);
         gp.setDeskripsi(tfDeskripsi.getText().trim());
 

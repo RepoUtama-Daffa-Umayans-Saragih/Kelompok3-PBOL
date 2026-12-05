@@ -8,8 +8,11 @@ import arenaforge.model.ModeKunciJuara;
 import arenaforge.model.ModeReseed;
 import arenaforge.model.Pertandingan;
 import arenaforge.model.PesertaTurnamen;
+import arenaforge.model.TipeSkor;
 import arenaforge.model.skor.AturanSkor;
 import arenaforge.service.StandingsService;
+import arenaforge.ui.icons.NavIcons;
+import arenaforge.ui.icons.StatusIcons;
 import java.awt.BorderLayout;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -71,11 +74,14 @@ public class PanelLobbyPot extends JPanel {
             String judulRule = fase.getModeKunciJuara().getLabel()
                     + (fase.getAmbangKunciJuara() > 0 ? " (Ambang: " + Pertandingan.formatAngka(fase.getAmbangKunciJuara()) + " pts)" : "")
                     + (fase.getMaksMatchKunci() > 0 ? " • Cap " + fase.getMaksMatchKunci() + " Match" : "");
-            ruleBar.add(Tema.label(judulRule, Font.BOLD, 12.5f), BorderLayout.WEST);
+            EllipsisLabel lblRule = EllipsisLabel.bold(judulRule, 12.5f);
+            lblRule.setIcon(StatusIcons.bolt(15, Tema.MERAH));
+            lblRule.setIconTextGap(8);
+            ruleBar.add(lblRule, BorderLayout.CENTER);
             ruleBar.add(Lencana.dariStatus(fase.isMatchPointMode() ? "ELIGIBLE RULE AKTIF" : fase.getModeReseed().getLabel()),
                     BorderLayout.EAST);
             ruleBar.setAlignmentX(LEFT_ALIGNMENT);
-            ruleBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+            ruleBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, Math.max(44, ruleBar.getPreferredSize().height)));
             stack.add(ruleBar);
             stack.add(Box.createVerticalStrut(10));
         }
@@ -87,21 +93,26 @@ public class PanelLobbyPot extends JPanel {
                 && fase.getModeReseed() == ModeReseed.SNAKE_RESEED
                 && rondeBerjalanSelesai && maxRonde < fase.getJumlahRonde();
 
-        JPanel topLobby = new JPanel(new BorderLayout(8, 0));
-        topLobby.setOpaque(false);
-        topLobby.add(Tema.label("Daftar Room / Match Lobby (" + matches.size() + " Match)"
-                + (editable ? " — Klik kartu match untuk input peringkat & kill" : ""), Font.BOLD, 15f), BorderLayout.WEST);
+        EllipsisLabel lblTopLobby = EllipsisLabel.bold("Daftar Room / Match Lobby (" + matches.size() + " Match)"
+                + (editable ? (fase.getTipeSkor() == TipeSkor.SKOR_SOLO_LOBBY
+                        ? " — Klik kartu match untuk input peringkat"
+                        : " — Klik kartu match untuk input peringkat & kill") : ""), 15f);
+        JPanel topLobby;
         if (bisaReseed) {
-            Tombol btnReseed = new Tombol("+ Generate Ronde Reseed " + (maxRonde + 1), Tombol.Jenis.UTAMA);
+            Tombol btnReseed = new Tombol("Generate Ronde Reseed " + (maxRonde + 1), Tombol.Jenis.UTAMA,
+                    NavIcons.plus(14, Tema.TEKS));
             btnReseed.addActionListener(e -> onGenerateNextReseed.run());
-            topLobby.add(btnReseed, BorderLayout.EAST);
+            topLobby = new ResponsiveHeaderPanel(lblTopLobby, btnReseed, 10, 6, 260);
+        } else {
+            topLobby = new JPanel(new BorderLayout());
+            topLobby.setOpaque(false);
+            topLobby.add(lblTopLobby, BorderLayout.CENTER);
         }
         topLobby.setAlignmentX(LEFT_ALIGNMENT);
         stack.add(topLobby);
         stack.add(Box.createVerticalStrut(10));
 
-        JPanel gridLobby = new JPanel(new GridLayout(0, 3, 14, 14));
-        gridLobby.setOpaque(false);
+        ResponsiveGridPanel gridLobby = new ResponsiveGridPanel(250, 3, 14, 14);
         for (Pertandingan m : matches) {
             gridLobby.add(buatKartuLobby(m, editable, highlightPesertaId, onMatchClick));
         }
@@ -133,9 +144,9 @@ public class PanelLobbyPot extends JPanel {
                 .tebalGaris(userIn ? 1.8f : 1f);
         card.setBorder(Tema.padding(14, 16, 14, 16));
 
-        JPanel header = new JPanel(new BorderLayout(6, 0));
+        JPanel header = new JPanel(new BorderLayout(8, 0));
         header.setOpaque(false);
-        header.add(Tema.label(m.getKodeMatch() + " • " + m.getKodeGrupAtauLobby(), Font.BOLD, 13f), BorderLayout.WEST);
+        header.add(EllipsisLabel.bold(m.getKodeMatch() + " • " + m.getKodeGrupAtauLobby(), 13f), BorderLayout.CENTER);
 
         JPanel badges = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
         badges.setOpaque(false);
@@ -160,6 +171,10 @@ public class PanelLobbyPot extends JPanel {
                         + " (" + Pertandingan.formatAngka(h.getPoinDiperoleh()) + " pts"
                         + (h.getJumlahKill() > 0 ? ", " + h.getJumlahKill() + "K" : "") + ")";
                 JLabel lbl = Tema.label(baris, i == 0 ? Font.BOLD : Font.PLAIN, 12f);
+                if (i == 0) {
+                    lbl.setIcon(StatusIcons.crown(13, Tema.MERAH));
+                    lbl.setIconTextGap(6);
+                }
                 if (highlightPesertaId != null && highlightPesertaId.equals(h.getPesertaId())) {
                     lbl.setForeground(Tema.MERAH);
                 } else if (i > 0) {
@@ -245,9 +260,9 @@ public class PanelLobbyPot extends JPanel {
         wrap.add(tabel, BorderLayout.CENTER);
 
         Kartu kartu = new Kartu(new BorderLayout(0, 10));
-        JPanel top = new JPanel(new BorderLayout());
+        JPanel top = new JPanel(new BorderLayout(8, 0));
         top.setOpaque(false);
-        top.add(Tema.label(judul + " — Akumulasi Poin", Font.BOLD, 15f), BorderLayout.WEST);
+        top.add(EllipsisLabel.bold(judul + " — Akumulasi Poin", 15f), BorderLayout.CENTER);
         JPanel badges = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         badges.setOpaque(false);
         if (!eligibleNames.isEmpty()) {

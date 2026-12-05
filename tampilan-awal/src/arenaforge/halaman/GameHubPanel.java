@@ -8,10 +8,12 @@ import arenaforge.model.GameProfile;
 import arenaforge.ui.DbTask;
 import arenaforge.ui.EmptyStatePanel;
 import arenaforge.ui.KartuGame;
+import arenaforge.ui.PanelGulir;
+import arenaforge.ui.ResponsiveGridPanel;
 import arenaforge.ui.ToastNotification;
 import arenaforge.ui.Tombol;
+import arenaforge.ui.icons.NavIcons;
 import java.awt.BorderLayout;
-import java.awt.GridLayout;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -25,23 +27,27 @@ import javax.swing.SwingUtilities;
  */
 public class GameHubPanel extends JPanel {
     private final Consumer<GameProfile> onSelectGame;
-    private final JPanel gridContainer = new JPanel(new BorderLayout());
+    private final PanelGulir gridContainer = new PanelGulir(new BorderLayout());
 
     private record HubData(List<GameProfile> games, Map<Integer, Integer> aktifCounts) {
     }
 
     public GameHubPanel(Consumer<GameProfile> onSelectGame) {
-        super(new BorderLayout(0, 16));
+        this(onSelectGame, true);
+    }
+
+    public GameHubPanel(Consumer<GameProfile> onSelectGame, boolean autoLoad) {
+        super(new BorderLayout(0, 18));
         this.onSelectGame = onSelectGame;
         setBackground(Tema.HITAM);
-        setBorder(Tema.padding(22, 26, 22, 26));
+        setBorder(Tema.padding(20, 22, 18, 22));
 
         Tombol btnTambah = null;
         if (SessionContext.isPanitia()) {
-            btnTambah = new Tombol("+ Tambah Game", Tombol.Jenis.UTAMA);
+            btnTambah = new Tombol("Tambah Game", Tombol.Jenis.PRIMARY, NavIcons.plus(14, Tema.TEKS));
             btnTambah.addActionListener(e -> tambahGame());
         }
-        Tombol btnRefresh = new Tombol("Segarkan", Tombol.Jenis.KEDUA);
+        Tombol btnRefresh = new Tombol("Segarkan", Tombol.Jenis.SECONDARY, NavIcons.refresh(14, Tema.TEKS));
         btnRefresh.addActionListener(e -> muatData());
 
         add(Kerangka.kepala(
@@ -52,7 +58,13 @@ public class GameHubPanel extends JPanel {
         gridContainer.setOpaque(false);
         JScrollPane gulir = Tema.gulir(gridContainer);
         add(gulir, BorderLayout.CENTER);
-        muatData();
+        if (autoLoad) {
+            muatData();
+        }
+    }
+
+    public final void setDataUji(List<GameProfile> games, Map<Integer, Integer> aktifCounts) {
+        tampilkanGrid(new HubData(games == null ? List.of() : games, aktifCounts == null ? Map.of() : aktifCounts));
     }
 
     public final void muatData() {
@@ -75,17 +87,17 @@ public class GameHubPanel extends JPanel {
             gridContainer.add(new EmptyStatePanel(
                     "Belum Ada Game",
                     "Impor database/seed.sql atau tambahkan game baru.",
-                    SessionContext.isPanitia() ? "+ Tambah Game" : null,
+                    SessionContext.isPanitia() ? "Tambah Game" : null,
                     SessionContext.isPanitia() ? this::tambahGame : null), BorderLayout.CENTER);
         } else {
-            JPanel grid = new JPanel(new GridLayout(0, 3, 16, 16));
-            grid.setOpaque(false);
+            ResponsiveGridPanel grid = new ResponsiveGridPanel(285, 3, 16, 16);
             for (GameProfile g : data.games()) {
                 int aktif = data.aktifCounts().getOrDefault(g.getId(), 0);
                 grid.add(new KartuGame(g, aktif, onSelectGame));
             }
             JPanel wrap = new JPanel(new BorderLayout());
             wrap.setOpaque(false);
+            wrap.setBorder(Tema.padding(2, 2, 28, 2));
             wrap.add(grid, BorderLayout.NORTH);
             gridContainer.add(wrap, BorderLayout.CENTER);
         }

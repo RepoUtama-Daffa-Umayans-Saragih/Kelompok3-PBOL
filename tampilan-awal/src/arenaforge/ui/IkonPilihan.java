@@ -25,6 +25,8 @@ public class IkonPilihan implements Icon {
         tombol.setForeground(Tema.TEKS);
         tombol.setFont(Tema.font(java.awt.Font.PLAIN, 13f));
         tombol.setOpaque(false);
+        tombol.setContentAreaFilled(false);
+        tombol.setBorderPainted(false);
         tombol.setFocusPainted(false);
         tombol.setIconTextGap(8);
         tombol.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
@@ -35,23 +37,26 @@ public class IkonPilihan implements Icon {
     public void paintIcon(Component c, Graphics g0, int x, int y) {
         AbstractButton tombol = (AbstractButton) c;
         Graphics2D g = (Graphics2D) g0.create();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        boolean nyala = tombol.isEnabled();
-        g.setColor(nyala ? (tombol.hasFocus() && Tombol.fokusKeyboard() ? Tema.MERAH : Tema.CRIMSON) : Tema.BORDER_GUGUR);
-        if (bulat) {
-            g.drawOval(x, y, UKURAN - 1, UKURAN - 1);
-        } else {
-            g.drawRoundRect(x, y, UKURAN - 1, UKURAN - 1, 5, 5);
-        }
-        if (tombol.isSelected()) {
-            g.setColor(nyala ? Tema.MERAH : Tema.TEKS_GUGUR);
+        try {
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            boolean nyala = tombol.isEnabled();
+            g.setColor(nyala ? (tombol.hasFocus() && Tombol.fokusKeyboard() ? Tema.MERAH : Tema.CRIMSON) : Tema.BORDER_GUGUR);
             if (bulat) {
-                g.fillOval(x + 4, y + 4, UKURAN - 8, UKURAN - 8);
+                g.drawOval(x, y, UKURAN - 1, UKURAN - 1);
             } else {
-                g.fillRoundRect(x + 4, y + 4, UKURAN - 8, UKURAN - 8, 3, 3);
+                g.drawRoundRect(x, y, UKURAN - 1, UKURAN - 1, 5, 5);
             }
+            if (tombol.isSelected()) {
+                g.setColor(nyala ? Tema.MERAH : Tema.TEKS_GUGUR);
+                if (bulat) {
+                    g.fillOval(x + 4, y + 4, UKURAN - 8, UKURAN - 8);
+                } else {
+                    g.fillRoundRect(x + 4, y + 4, UKURAN - 8, UKURAN - 8, 3, 3);
+                }
+            }
+        } finally {
+            g.dispose();
         }
-        g.dispose();
     }
 
     @Override

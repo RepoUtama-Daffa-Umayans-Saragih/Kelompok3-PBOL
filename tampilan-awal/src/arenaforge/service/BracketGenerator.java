@@ -39,7 +39,11 @@ public class BracketGenerator implements StageEngine {
         }
         LocalDateTime start = waktuMulai != null ? waktuMulai : LocalDateTime.now().plusHours(2);
         AturanEliminasi elim = fase.getAturanEliminasi();
-        if (elim == AturanEliminasi.HYBRID_PLAYOFF && peserta.size() >= 6) {
+        if (elim == AturanEliminasi.HYBRID_PLAYOFF) {
+            if (peserta.size() < 6) {
+                throw new AturanTurnamenException(
+                        "Hybrid Playoff membutuhkan minimal 6 peserta (saat ini " + peserta.size() + ").");
+            }
             return generateHybridPlayoff6(turnamen.getId(), fase.getId(), peserta, start);
         }
         if (elim == AturanEliminasi.GUGUR_2X || elim == AturanEliminasi.GUGUR_2X_RESET) {
@@ -278,6 +282,33 @@ public class BracketGenerator implements StageEngine {
         int[] pairs = standardSeedPairs(8);
         for (int i = 0; i < 4; i++) {
             isiSeedKeMatch(ubQf[i], peserta, pairs[i * 2] - 1, pairs[i * 2 + 1] - 1);
+            HasilPesertaMatch s1 = ubQf[i].getSlot(1);
+            HasilPesertaMatch s2 = ubQf[i].getSlot(2);
+            if (s1.getPesertaId() != null && s2.getPesertaId() == null) {
+                ubQf[i].setStatusMatch(StatusMatch.SELESAI);
+                ubQf[i].setCatatanHasil("Auto-BYE");
+                s1.setStatusHasil(Hasil.MENANG);
+                s1.setPoinDiperoleh(1.0);
+                s2.setStatusHasil(Hasil.KALAH);
+                Pertandingan nextWin = ubSf[i / 2];
+                HasilPesertaMatch winSlot = nextWin.getSlot(ubQf[i].getNextWinSlot());
+                winSlot.setPesertaId(s1.getPesertaId());
+                winSlot.setNamaPeserta(s1.getNamaPeserta());
+                cekSiap(nextWin);
+                HasilPesertaMatch loseSlot = lbR1[i / 2].getSlot(ubQf[i].getNextLoseSlot());
+                loseSlot.setPlaceholderTeks("BYE");
+            }
+        }
+        for (int i = 0; i < 2; i++) {
+            HasilPesertaMatch ls1 = lbR1[i].getSlot(1);
+            HasilPesertaMatch ls2 = lbR1[i].getSlot(2);
+            if (ls1.getPesertaId() == null && ls2.getPesertaId() == null
+                    && "BYE".equalsIgnoreCase(ls1.getPlaceholderTeks())
+                    && "BYE".equalsIgnoreCase(ls2.getPlaceholderTeks())) {
+                lbR1[i].setStatusMatch(StatusMatch.SELESAI);
+                lbR1[i].setCatatanHasil("Double BYE");
+                lbR2[i].getSlot(lbR1[i].getNextWinSlot()).setPlaceholderTeks("BYE");
+            }
         }
 
         all.addAll(List.of(ubQf));

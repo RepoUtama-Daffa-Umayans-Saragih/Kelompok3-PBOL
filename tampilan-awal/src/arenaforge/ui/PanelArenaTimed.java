@@ -7,13 +7,17 @@ import arenaforge.model.HasilPesertaMatch;
 import arenaforge.model.Pertandingan;
 import arenaforge.model.PesertaTurnamen;
 import arenaforge.service.StandingsService;
+import arenaforge.ui.icons.NavIcons;
+import arenaforge.ui.icons.StatusIcons;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GridLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
@@ -58,27 +62,30 @@ public class PanelArenaTimed extends JPanel {
         JPanel kiri = new JPanel();
         kiri.setLayout(new BoxLayout(kiri, BoxLayout.Y_AXIS));
         kiri.setOpaque(false);
-        JPanel titleRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        titleRow.setOpaque(false);
-        titleRow.add(Tema.label("Timed Arena (" + durasi + " Menit) — Sesi #" + Math.max(1, currentSesi), Font.BOLD, 15f));
+        JPanel titleRow = WrapLayout.panel(FlowLayout.LEFT, 8, 4);
+        EllipsisLabel lblJudulArena = EllipsisLabel.bold(
+                "Timed Arena (" + durasi + " Menit) — Sesi #" + Math.max(1, currentSesi), 15f);
+        lblJudulArena.setIcon(StatusIcons.bolt(15, Tema.MERAH));
+        lblJudulArena.setIconTextGap(8);
+        titleRow.add(lblJudulArena);
         titleRow.add(Lencana.dariStatus(sesiBerjalanSelesai ? "SIAP SESI BARU" : "LIVE"));
         titleRow.setAlignmentX(0f);
         kiri.add(titleRow);
         kiri.add(Box.createVerticalStrut(4));
-        JLabel sub = Tema.redup("Skor: Menang +2 | Remis +1 | Streak >= 2 (Flame): Poin 2x (Menang +4, Remis +2) | Berserk Menang: +1 Ekstra",
-                Font.PLAIN, 12f);
+        TeksBungkus sub = new TeksBungkus(
+                "Skor: Menang +2 | Remis +1 | Streak >= 2 (Flame): Poin 2x (Menang +4, Remis +2) | Berserk Menang: +1 Ekstra",
+                12f, Tema.TEKS_REDUP, 740);
         sub.setAlignmentX(0f);
         kiri.add(sub);
-        header.add(kiri, BorderLayout.CENTER);
 
         if (editable && onGenerateNextBatch != null) {
-            Tombol btnNext = new Tombol("+ Generate Sesi Pairing Arena", Tombol.Jenis.UTAMA);
+            Tombol btnNext = new Tombol("Generate Sesi Pairing Arena", Tombol.Jenis.UTAMA,
+                    NavIcons.plus(14, Tema.TEKS));
             btnNext.setEnabled(sesiBerjalanSelesai);
             btnNext.addActionListener(e -> onGenerateNextBatch.run());
-            JPanel kanan = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 4));
-            kanan.setOpaque(false);
-            kanan.add(btnNext);
-            header.add(kanan, BorderLayout.EAST);
+            header.add(new ResponsiveHeaderPanel(kiri, btnNext, 12, 8, 280), BorderLayout.CENTER);
+        } else {
+            header.add(kiri, BorderLayout.CENTER);
         }
         add(header, BorderLayout.NORTH);
 
@@ -94,7 +101,7 @@ public class PanelArenaTimed extends JPanel {
         PanelGulir body = new PanelGulir(null);
         body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
         body.setOpaque(false);
-        body.setBorder(Tema.padding(2, 2, 16, 2));
+        body.setBorder(Tema.padding(2, 2, 28, 2));
 
         // 1. Leaderboard Arena
         List<BarisKlasemen> standings = new StandingsService().hitungKlasemenKeseluruhan(fase, peserta, matches);
@@ -160,15 +167,14 @@ public class PanelArenaTimed extends JPanel {
             sesiCard.setBorder(Tema.padding(12, 14, 12, 14));
             sesiCard.setAlignmentX(0f);
 
-            JPanel sesiTop = new JPanel(new BorderLayout());
+            JPanel sesiTop = new JPanel(new BorderLayout(8, 0));
             sesiTop.setOpaque(false);
-            sesiTop.add(Tema.label("Pairing Sesi Arena #" + s + " (" + list.size() + " Meja)", Font.BOLD, 13f), BorderLayout.WEST);
+            sesiTop.add(EllipsisLabel.bold("Pairing Sesi Arena #" + s + " (" + list.size() + " Meja)", 13f), BorderLayout.CENTER);
             boolean done = list.stream().allMatch(Pertandingan::isSelesai);
             sesiTop.add(Lencana.dariStatus(done ? "SELESAI" : "LIVE"), BorderLayout.EAST);
             sesiCard.add(sesiTop, BorderLayout.NORTH);
 
-            JPanel grid = new JPanel(new GridLayout(0, 2, 10, 10));
-            grid.setOpaque(false);
+            ResponsiveGridPanel grid = new ResponsiveGridPanel(310, 2, 10, 10);
             for (Pertandingan m : list) {
                 grid.add(buatKartuMeja(m, editable, highlightPesertaId, onMatchClick));
             }
@@ -187,7 +193,7 @@ public class PanelArenaTimed extends JPanel {
             Consumer<Pertandingan> onMatchClick) {
         boolean isUser = highlightPesertaId != null && m.melibatkanPeserta(highlightPesertaId);
         Kartu k = new Kartu(new BorderLayout(8, 6));
-        k.warna(isUser ? new Color(192, 0, 0, 50) : Tema.HITAM, isUser ? Tema.MERAH : Tema.GARIS);
+        k.warna(isUser ? Tema.alpha(Tema.CRIMSON, 0.20f) : Tema.HITAM, isUser ? Tema.MERAH : Tema.GARIS);
         k.setBorder(Tema.padding(10, 12, 10, 12));
 
         HasilPesertaMatch s1 = m.getSlot(1);
@@ -199,24 +205,35 @@ public class PanelArenaTimed extends JPanel {
         JLabel lblKode = Tema.label(m.getKodeMatch(), Font.BOLD, 11f);
         lblKode.setForeground(Tema.MERAH);
         top.add(lblKode);
+        if (m.isSelesai() && m.getCatatanHasil() != null && !m.getCatatanHasil().isBlank()) {
+            top.add(Tema.redup("• " + m.getCatatanHasil(), Font.PLAIN, 10.5f));
+        }
         if (adaBerserk) {
             top.add(Lencana.dariStatus("BERSERK (+1)"));
         }
         k.add(top, BorderLayout.NORTH);
 
-        String namaA = s1 != null ? s1.getNamaTampilan() + (s1.isBerserk() ? " [B]" : "") : "TBD";
-        String namaB = s2 != null ? s2.getNamaTampilan() + (s2.isBerserk() ? " [B]" : "") : "BYE";
+        String namaA = s1 != null ? "[Putih] " + s1.getNamaTampilan() + (s1.isBerserk() ? " [B]" : "") : "TBD";
+        String namaB = s2 != null ? s2.getNamaTampilan() + (s2.isBerserk() ? " [B]" : "") + " [Hitam]" : "BYE";
         String skor = m.isSelesai() ? m.teksSkorH2H() : "vs";
 
-        JPanel mid = new JPanel(new BorderLayout(8, 2));
+        JPanel mid = new JPanel(new GridBagLayout());
         mid.setOpaque(false);
-        JLabel lA = Tema.label(namaA, Font.BOLD, 13f);
+        EllipsisLabel lA = EllipsisLabel.bold(namaA, 13f);
         JLabel lSkor = Tema.label(skor, Font.BOLD, 13f);
         lSkor.setForeground(m.isSelesai() ? Tema.MERAH : Tema.TEKS_REDUP);
-        JLabel lB = Tema.label(namaB, Font.BOLD, 13f);
-        mid.add(lA, BorderLayout.WEST);
-        mid.add(lSkor, BorderLayout.CENTER);
-        mid.add(lB, BorderLayout.EAST);
+        EllipsisLabel lB = EllipsisLabel.bold(namaB, 13f);
+        lB.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+
+        GridBagConstraints mc = new GridBagConstraints();
+        mc.gridy = 0;
+        mc.fill = GridBagConstraints.HORIZONTAL;
+        mc.gridx = 0; mc.weightx = 1.0; mc.insets = new Insets(0, 0, 0, 8);
+        mid.add(lA, mc);
+        mc.gridx = 1; mc.weightx = 0.0; mc.fill = GridBagConstraints.NONE; mc.insets = new Insets(0, 0, 0, 8);
+        mid.add(lSkor, mc);
+        mc.gridx = 2; mc.weightx = 1.0; mc.fill = GridBagConstraints.HORIZONTAL; mc.insets = new Insets(0, 0, 0, 0);
+        mid.add(lB, mc);
         k.add(mid, BorderLayout.CENTER);
 
         if (editable && onMatchClick != null) {

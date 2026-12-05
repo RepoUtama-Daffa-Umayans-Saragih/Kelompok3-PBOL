@@ -9,6 +9,7 @@ import arenaforge.model.ModeKunciJuara;
 import arenaforge.model.ModeReseed;
 import arenaforge.model.Pertandingan;
 import arenaforge.model.PesertaTurnamen;
+import arenaforge.model.StatusPeserta;
 import arenaforge.model.TipeFase;
 import arenaforge.model.TipeSkor;
 import arenaforge.model.Turnamen;
@@ -17,9 +18,11 @@ import arenaforge.model.skor.SkorSoloLobby;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Menghitung klasemen seluruh engine fase dengan dukungan penuh tie-breaker resmi:
@@ -130,13 +133,16 @@ public class StandingsService {
             }
         }
 
-        // Hitung Buchholz, Buchholz Cut-1, Sonneborn-Berger, & Head-to-Head Map per kelompok
+        // Hitung Buchholz, Buchholz Cut-1, Sonneborn-Berger (SB / Olympiad Cut-1), & Head-to-Head Map per kelompok
         Map<String, Map<Long, Integer>> h2hByBucket = new HashMap<>();
+        Map<String, Set<Long>> playedByBucket = new HashMap<>();
         for (Map.Entry<String, Map<Integer, BarisKlasemen>> entry : buckets.entrySet()) {
             String gKey = entry.getKey();
             Map<Integer, BarisKlasemen> rowsMap = entry.getValue();
             Map<Integer, List<Double>> oppScores = new HashMap<>();
+            Map<Integer, List<double[]>> olympiadEncounters = new HashMap<>();
             Map<Long, Integer> h2h = new HashMap<>();
+            Set<Long> played = new HashSet<>();
 
             for (Pertandingan m : sortedMatches) {
                 if (!m.isSelesai() || m.getDaftarHasil().size() != 2) {
@@ -160,16 +166,31 @@ public class StandingsService {
                 double pts2 = b2.getTotalPoin();
                 oppScores.computeIfAbsent(s1.getPesertaId(), k -> new ArrayList<>()).add(pts2);
                 oppScores.computeIfAbsent(s2.getPesertaId(), k -> new ArrayList<>()).add(pts1);
+                played.add(pairKey(s1.getPesertaId(), s2.getPesertaId()));
+                played.add(pairKey(s2.getPesertaId(), s1.getPesertaId()));
 
-                // Sonneborn-Berger
+                if (fase.getTipeSkor() == TipeSkor.SKOR_TEAM_BOARD) {
+                    olympiadEncounters.computeIfAbsent(s1.getPesertaId(), k -> new ArrayList<>())
+                            .add(new double[] {pts2, s1.getSkorUtama()});
+                    olympiadEncounters.computeIfAbsent(s2.getPesertaId(), k -> new ArrayList<>())
+                            .add(new double[] {pts1, s2.getSkorUtama()});
+                }
+
+                // Sonneborn-Berger standar & catatan H2H
                 if (s1.getStatusHasil() == Hasil.MENANG) {
-                    b1.setSonnebornBerger(b1.getSonnebornBerger() + pts2);
+                    if (fase.getTipeSkor() != TipeSkor.SKOR_TEAM_BOARD) {
+                        b1.setSonnebornBerger(b1.getSonnebornBerger() + pts2);
+                    }
                     h2h.merge(pairKey(s1.getPesertaId(), s2.getPesertaId()), 1, Integer::sum);
                 } else if (s1.getStatusHasil() == Hasil.SERI) {
-                    b1.setSonnebornBerger(b1.getSonnebornBerger() + 0.5 * pts2);
-                    b2.setSonnebornBerger(b2.getSonnebornBerger() + 0.5 * pts1);
+                    if (fase.getTipeSkor() != TipeSkor.SKOR_TEAM_BOARD) {
+                        b1.setSonnebornBerger(b1.getSonnebornBerger() + 0.5 * pts2);
+                        b2.setSonnebornBerger(b2.getSonnebornBerger() + 0.5 * pts1);
+                    }
                 } else if (s2.getStatusHasil() == Hasil.MENANG) {
-                    b2.setSonnebornBerger(b2.getSonnebornBerger() + pts1);
+                    if (fase.getTipeSkor() != TipeSkor.SKOR_TEAM_BOARD) {
+                        b2.setSonnebornBerger(b2.getSonnebornBerger() + pts1);
+                    }
                     h2h.merge(pairKey(s2.getPesertaId(), s1.getPesertaId()), 1, Integer::sum);
                 }
             }
@@ -185,8 +206,34 @@ public class StandingsService {
                 BarisKlasemen bk = rEntry.getValue();
                 bk.setBuchholz(sum);
                 bk.setBuchholzCut1(opps.size() > 1 ? sum - min : sum);
+
+                if (fase.getTipeSkor() == TipeSkor.SKOR_TEAM_BOARD) {
+                    List<double[]> encs = olympiadEncounters.getOrDefault(rEntry.getKey(), List.of());
+                    double osbTotal = 0.0;
+                    int dropIdx = -1;
+                    if (encs.size() > 1) {
+                        double minOppMp = Double.MAX_VALUE;
+                        double minProd = Double.MAX_VALUE;
+                        for (int idx = 0; idx < encs.size(); idx++) {
+                            double omp = encs.get(idx)[0];
+                            double prod = omp * encs.get(idx)[1];
+                            if (omp < minOppMp - 1e-6 || (Math.abs(omp - minOppMp) <= 1e-6 && prod < minProd)) {
+                                minOppMp = omp;
+                                minProd = prod;
+                                dropIdx = idx;
+                            }
+                        }
+                    }
+                    for (int idx = 0; idx < encs.size(); idx++) {
+                        if (idx != dropIdx) {
+                            osbTotal += encs.get(idx)[0] * encs.get(idx)[1];
+                        }
+                    }
+                    bk.setSonnebornBerger(osbTotal);
+                }
             }
             h2hByBucket.put(gKey, h2h);
+            playedByBucket.put(gKey, played);
         }
 
         // Hitung status Eligible Kunci Juara (Champion Rush / Smash Rule / Checkmate)
@@ -207,14 +254,36 @@ public class StandingsService {
         for (Map.Entry<String, Map<Integer, BarisKlasemen>> entry : buckets.entrySet()) {
             List<BarisKlasemen> list = new ArrayList<>(entry.getValue().values());
             Map<Long, Integer> h2h = h2hByBucket.getOrDefault(entry.getKey(), Map.of());
+            Set<Long> played = playedByBucket.getOrDefault(entry.getKey(), Set.of());
             boolean h2hFirst = fase.hasAturanTambahan("TIEBREAK_FIFAE_H2H_FIRST");
+            boolean swissDirectEncounter = fase.getTipeSkor() == TipeSkor.SKOR_SWISS_CATUR;
+            boolean boGrupH2hAfterNgw = fase.getTipeSkor() == TipeSkor.SKOR_BO && fase.getTipeFase() != TipeFase.SWISS;
+
+            Map<Integer, Integer> h2hPoinNet = (h2hFirst || swissDirectEncounter)
+                    ? hitungSkorMiniH2H(list, h2h, played, swissDirectEncounter, false)
+                    : Map.of();
+            Map<Integer, Integer> h2hNgwNet = boGrupH2hAfterNgw
+                    ? hitungSkorMiniH2H(list, h2h, played, false, true)
+                    : Map.of();
 
             list.sort((a, b) -> {
-                if (h2hFirst) {
+                if (h2hFirst || swissDirectEncounter) {
                     int cmpPts = Double.compare(b.getTotalPoin(), a.getTotalPoin());
                     if (cmpPts != 0) return cmpPts;
-                    int cmpH2h = compareH2H(a, b, h2h);
-                    if (cmpH2h != 0) return cmpH2h;
+                    int ha = h2hPoinNet.getOrDefault(a.getPeserta().getId(), 0);
+                    int hb = h2hPoinNet.getOrDefault(b.getPeserta().getId(), 0);
+                    if (ha != hb) return Integer.compare(hb, ha);
+                }
+                if (boGrupH2hAfterNgw) {
+                    int cmpPts = Double.compare(b.getTotalPoin(), a.getTotalPoin());
+                    if (cmpPts != 0) return cmpPts;
+                    int cmpNgw = Integer.compare(b.getSelisih(), a.getSelisih());
+                    if (cmpNgw != 0) return cmpNgw;
+                    int ha = h2hNgwNet.getOrDefault(a.getPeserta().getId(), 0);
+                    int hb = h2hNgwNet.getOrDefault(b.getPeserta().getId(), 0);
+                    if (ha != hb) return Integer.compare(hb, ha);
+                    int cmpGw = Integer.compare(b.getGolMasuk(), a.getGolMasuk());
+                    if (cmpGw != 0) return cmpGw;
                 }
                 int cmp = baseComp.compare(a, b);
                 if (cmp != 0) return cmp;
@@ -277,6 +346,35 @@ public class StandingsService {
             return lolosGsl;
         }
 
+        if (fase.getTipeFase() == TipeFase.KNOCKOUT || fase.getTipeFase() == TipeFase.GAUNTLET) {
+            int target = Math.max(1, fase.getBatasLolos());
+            List<PesertaTurnamen> kandidat = new ArrayList<>();
+            for (PesertaTurnamen p : pesertaFase) {
+                if (p.getStatusPeserta() == StatusPeserta.LOLOS || p.getStatusPeserta() == StatusPeserta.JUARA) {
+                    kandidat.add(p);
+                }
+            }
+            for (PesertaTurnamen p : pesertaFase) {
+                if (!kandidat.contains(p) && (p.getStatusPeserta() == StatusPeserta.AKTIF
+                        || p.getStatusPeserta() == StatusPeserta.UPPER
+                        || p.getStatusPeserta() == StatusPeserta.LOWER)) {
+                    kandidat.add(p);
+                }
+            }
+            if (kandidat.size() < target) {
+                List<BarisKlasemen> fallback = hitungKlasemenKeseluruhan(fase, pesertaFase, matchesFase);
+                for (BarisKlasemen b : fallback) {
+                    if (kandidat.size() >= target) {
+                        break;
+                    }
+                    if (!kandidat.contains(b.getPeserta())) {
+                        kandidat.add(b.getPeserta());
+                    }
+                }
+            }
+            return kandidat.size() > target ? new ArrayList<>(kandidat.subList(0, target)) : kandidat;
+        }
+
         if (fase.getAturanEliminasi() == AturanEliminasi.SWISS_3W_3L) {
             int tw = fase.getTargetMenangLolos() > 0 ? fase.getTargetMenangLolos() : 3;
             List<BarisKlasemen> rows = hitungKlasemenKeseluruhan(fase, pesertaFase, matchesFase);
@@ -310,6 +408,53 @@ public class StandingsService {
             }
         }
         return lolos;
+    }
+
+    private Map<Integer, Integer> hitungSkorMiniH2H(
+            List<BarisKlasemen> list,
+            Map<Long, Integer> h2h,
+            Set<Long> played,
+            boolean wajibSemuaBertemu,
+            boolean ikutSertakanSelisih) {
+        Map<String, List<BarisKlasemen>> kelompokSeri = new HashMap<>();
+        for (BarisKlasemen b : list) {
+            String key = Math.round(b.getTotalPoin() * 100.0) + (ikutSertakanSelisih ? ("|" + b.getSelisih()) : "");
+            kelompokSeri.computeIfAbsent(key, k -> new ArrayList<>()).add(b);
+        }
+        Map<Integer, Integer> skorNet = new HashMap<>();
+        for (List<BarisKlasemen> peers : kelompokSeri.values()) {
+            if (peers.size() < 2) {
+                continue;
+            }
+            if (wajibSemuaBertemu) {
+                boolean allMet = true;
+                for (int i = 0; i < peers.size() && allMet; i++) {
+                    int id1 = peers.get(i).getPeserta().getId();
+                    for (int j = i + 1; j < peers.size(); j++) {
+                        int id2 = peers.get(j).getPeserta().getId();
+                        if (!played.contains(pairKey(id1, id2))) {
+                            allMet = false;
+                            break;
+                        }
+                    }
+                }
+                if (!allMet) {
+                    continue;
+                }
+            }
+            for (int i = 0; i < peers.size(); i++) {
+                int id1 = peers.get(i).getPeserta().getId();
+                int net = 0;
+                for (int j = 0; j < peers.size(); j++) {
+                    if (i == j) continue;
+                    int id2 = peers.get(j).getPeserta().getId();
+                    net += h2h.getOrDefault(pairKey(id1, id2), 0);
+                    net -= h2h.getOrDefault(pairKey(id2, id1), 0);
+                }
+                skorNet.put(id1, net);
+            }
+        }
+        return skorNet;
     }
 
     private int compareH2H(BarisKlasemen a, BarisKlasemen b, Map<Long, Integer> h2h) {

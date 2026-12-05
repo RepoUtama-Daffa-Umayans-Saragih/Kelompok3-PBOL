@@ -46,11 +46,6 @@ public class SkorBattleRoyale implements AturanSkor {
 
     public static double hitungPlacementDefault(FaseTurnamen fase, int peringkat) {
         if (!fase.getDaftarPoinPeringkat().isEmpty()) {
-            double found = fase.cariPoinPlacement(peringkat);
-            if (found > 0 || peringkat > fase.getDaftarPoinPeringkat().size()) {
-                return found;
-            }
-            // Cek jika memang peringkat tersebut tersimpan 0 secara eksplisit
             for (var a : fase.getDaftarPoinPeringkat()) {
                 if (a.getPeringkat() == peringkat) {
                     return a.getPoinPlacement();
@@ -87,6 +82,9 @@ public class SkorBattleRoyale implements AturanSkor {
         String juaraNama = null;
 
         for (HasilPesertaMatch h : match.getDaftarHasil()) {
+            if (h.getPesertaId() == null) {
+                throw new AturanTurnamenException("Semua slot peserta lobby harus terisi.");
+            }
             Integer rank = h.getPeringkatLobby();
             if (rank == null || rank < 1 || rank > n) {
                 throw new AturanTurnamenException("Setiap peserta di lobby harus memiliki peringkat unik 1 sampai " + n + ".");
@@ -94,8 +92,8 @@ public class SkorBattleRoyale implements AturanSkor {
             if (!dipakai.add(rank)) {
                 throw new AturanTurnamenException("Peringkat #" + rank + " terduplikasi di dalam lobby.");
             }
-            if (h.getJumlahKill() < 0) {
-                throw new AturanTurnamenException("Jumlah kill tidak boleh negatif (" + h.getNamaTampilan() + ").");
+            if (h.getJumlahKill() < 0 || h.getJumlahKill() > 60) {
+                throw new AturanTurnamenException("Jumlah kill harus dalam rentang 0 - 60 (" + h.getNamaTampilan() + ").");
             }
             double placePts = hitungPlacementDefault(fase, rank);
             double total = placePts + (h.getJumlahKill() * bobotKill);

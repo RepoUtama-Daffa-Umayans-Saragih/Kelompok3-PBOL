@@ -4,6 +4,8 @@ import arenaforge.Tema;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.util.function.Function;
 import javax.swing.DefaultListModel;
 import javax.swing.JLabel;
@@ -13,7 +15,7 @@ import javax.swing.ListCellRenderer;
 import javax.swing.ListModel;
 import javax.swing.ListSelectionModel;
 
-/** JList gelap; tiap item bisa punya judul dan satu baris keterangan kecil di bawahnya. */
+/** JList gelap modern dengan strip indikator #FF0000 3px di kiri untuk item terpilih. */
 public class DaftarGelap<E> extends JList<E> {
 
     public DaftarGelap(ListModel<E> model, Function<E, String> judul, Function<E, String> keterangan) {
@@ -37,12 +39,13 @@ public class DaftarGelap<E> extends JList<E> {
         setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         setFixedCellHeight(-1);
         setCellRenderer(new ListCellRenderer<E>() {
-            private final JPanel sel = new JPanel(new BorderLayout(0, 1));
-            private final JLabel lblJudul = Tema.label("", Font.BOLD, 14f);
-            private final JLabel lblKet = Tema.redup("", Font.PLAIN, 12f);
+            private final ItemPanel sel = new ItemPanel();
+            private final EllipsisLabel lblJudul = EllipsisLabel.bold("", 13.5f);
+            private final EllipsisLabel lblKet = EllipsisLabel.plain("", 12f, Tema.TEKS_REDUP);
 
             {
-                sel.setBorder(Tema.padding(8, 12, 8, 12));
+                sel.setLayout(new BorderLayout(0, 2));
+                sel.setBorder(Tema.padding(10, 14, 10, 12));
                 sel.add(lblJudul, BorderLayout.NORTH);
                 sel.add(lblKet, BorderLayout.SOUTH);
             }
@@ -54,10 +57,31 @@ public class DaftarGelap<E> extends JList<E> {
                 String ket = keterangan == null ? "" : keterangan.apply(nilai);
                 lblKet.setText(ket);
                 lblKet.setVisible(!ket.isEmpty());
-                sel.setBackground(dipilih ? Tema.MARUN : Tema.PERMUKAAN);
-                lblKet.setForeground(dipilih ? Tema.TEKS : Tema.TEKS_REDUP);
+                sel.selected = dipilih;
+                sel.setBackground(dipilih ? Tema.PERMUKAAN_TERANG : Tema.PERMUKAAN);
+                lblJudul.setForeground(dipilih ? Tema.TEKS : Tema.TEKS_REDUP);
+                lblKet.setForeground(dipilih ? Tema.TEKS_REDUP : Tema.TEKS_GUGUR);
                 return sel;
             }
         });
+    }
+
+    private static final class ItemPanel extends JPanel {
+        boolean selected;
+
+        @Override
+        protected void paintComponent(Graphics g0) {
+            super.paintComponent(g0);
+            if (selected) {
+                Graphics2D g = (Graphics2D) g0.create();
+                try {
+                    Tema.enableAA(g);
+                    g.setColor(Tema.MERAH);
+                    g.fillRoundRect(0, 6, 3, Math.max(10, getHeight() - 12), 2, 2);
+                } finally {
+                    g.dispose();
+                }
+            }
+        }
     }
 }

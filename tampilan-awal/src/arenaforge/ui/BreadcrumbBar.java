@@ -1,49 +1,70 @@
 package arenaforge.ui;
 
 import arenaforge.Tema;
+import arenaforge.ui.icons.NavIcons;
 import java.awt.Cursor;
-import java.awt.FlowLayout;
+import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.List;
-import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-/** Breadcrumb navigasi atas yang bisa diklik untuk melompat kembali ke level sebelumnya. */
+/** Breadcrumb navigasi atas dengan pemisah ikon vektor chevronRight & elipsis aman untuk Top Bar 56px. */
 public class BreadcrumbBar extends JPanel {
 
     public record Crumb(String label, Runnable onClick) {
     }
 
     public BreadcrumbBar() {
-        super(new FlowLayout(FlowLayout.LEFT, 6, 6));
-        setBackground(Tema.HITAM);
-        setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.GARIS),
-                Tema.padding(2, 22, 2, 22)));
+        super(new GridBagLayout());
+        setOpaque(false);
+    }
+
+    @Override
+    public Dimension getMinimumSize() {
+        return new Dimension(0, super.getMinimumSize().height);
     }
 
     public void setPath(List<Crumb> crumbs) {
         removeAll();
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
+
         if (crumbs == null || crumbs.isEmpty()) {
+            gbc.gridx = 0;
+            gbc.weightx = 1.0;
+            gbc.fill = GridBagConstraints.HORIZONTAL;
+            add(Box.createHorizontalGlue(), gbc);
             revalidate();
             repaint();
             return;
         }
+        int col = 0;
         for (int i = 0; i < crumbs.size(); i++) {
             Crumb c = crumbs.get(i);
             boolean last = (i == crumbs.size() - 1);
             if (i > 0) {
-                JLabel sep = Tema.label("›", Font.BOLD, 14f);
-                sep.setForeground(Tema.MARUN);
-                add(sep);
+                gbc.gridx = col++;
+                gbc.weightx = 0.0;
+                gbc.fill = GridBagConstraints.NONE;
+                gbc.insets = new Insets(0, 0, 0, 8);
+                add(new JLabel(NavIcons.chevronRight(14, Tema.alpha(Tema.MARUN, 0.90f))), gbc);
             }
-            JLabel lbl = Tema.label(c.label(), last ? Font.BOLD : Font.PLAIN, 13f);
+            JLabel lbl;
             if (last) {
-                lbl.setForeground(Tema.TEKS);
+                lbl = new EllipsisLabel(c.label(), Font.BOLD, 13f, Tema.TEKS);
+                gbc.weightx = 1.0;
+                gbc.fill = GridBagConstraints.HORIZONTAL;
+                gbc.insets = new Insets(0, 0, 0, 0);
             } else {
+                lbl = Tema.label(c.label(), Font.PLAIN, 13f);
                 lbl.setForeground(Tema.TEKS_REDUP);
                 if (c.onClick() != null) {
                     lbl.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -64,8 +85,12 @@ public class BreadcrumbBar extends JPanel {
                         }
                     });
                 }
+                gbc.weightx = 0.0;
+                gbc.fill = GridBagConstraints.NONE;
+                gbc.insets = new Insets(0, 0, 0, 8);
             }
-            add(lbl);
+            gbc.gridx = col++;
+            add(lbl, gbc);
         }
         revalidate();
         repaint();

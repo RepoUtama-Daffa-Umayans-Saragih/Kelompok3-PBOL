@@ -10,6 +10,8 @@ import arenaforge.model.PesertaTurnamen;
 import arenaforge.model.TipeSkor;
 import arenaforge.model.skor.AturanSkor;
 import arenaforge.service.StandingsService;
+import arenaforge.ui.icons.NavIcons;
+import arenaforge.ui.icons.StatusIcons;
 import java.awt.BorderLayout;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -61,17 +63,21 @@ public class PanelPairingSwiss extends JPanel {
         boolean bisaNextRound = editable && onGenerateNextRound != null && semuaSelesai && maxRonde < fase.getJumlahRonde();
 
         boolean is3w3l = fase.getAturanEliminasi() == AturanEliminasi.SWISS_3W_3L;
-        JPanel topBar = new JPanel(new BorderLayout());
-        topBar.setOpaque(false);
         String judulSwiss = is3w3l
                 ? "Swiss Stage " + fase.getTargetMenangLolos() + "W Lolos / " + fase.getBatasKalahGugur()
                         + "L Gugur (Ronde " + maxRonde + " / " + fase.getJumlahRonde() + ")"
                 : "Pairing Meja Swiss System (Ronde " + maxRonde + " / " + fase.getJumlahRonde() + ")";
-        topBar.add(Tema.label(judulSwiss, Font.BOLD, 15f), BorderLayout.WEST);
+        EllipsisLabel lblTopSwiss = EllipsisLabel.bold(judulSwiss, 15f);
+        JPanel topBar;
         if (bisaNextRound) {
-            Tombol btnNext = new Tombol("+ Generate Ronde " + (maxRonde + 1), Tombol.Jenis.UTAMA);
+            Tombol btnNext = new Tombol("Generate Ronde " + (maxRonde + 1), Tombol.Jenis.UTAMA,
+                    NavIcons.plus(14, Tema.TEKS));
             btnNext.addActionListener(e -> onGenerateNextRound.run());
-            topBar.add(btnNext, BorderLayout.EAST);
+            topBar = new ResponsiveHeaderPanel(lblTopSwiss, btnNext, 10, 6, 260);
+        } else {
+            topBar = new JPanel(new BorderLayout());
+            topBar.setOpaque(false);
+            topBar.add(lblTopSwiss, BorderLayout.CENTER);
         }
         topBar.setAlignmentX(LEFT_ALIGNMENT);
         stack.add(topBar);
@@ -82,8 +88,7 @@ public class PanelPairingSwiss extends JPanel {
         for (int idx = rondeKeys.size() - 1; idx >= 0; idx--) {
             int r = rondeKeys.get(idx);
             List<Pertandingan> mejaList = perRonde.get(r);
-            JPanel gridMeja = new JPanel(new GridLayout(0, 2, 12, 10));
-            gridMeja.setOpaque(false);
+            ResponsiveGridPanel gridMeja = new ResponsiveGridPanel(310, 2, 12, 10);
             for (Pertandingan m : mejaList) {
                 gridMeja.add(buatKartuMeja(fase, m, editable, highlightPesertaId, onMatchClick));
             }
@@ -126,11 +131,17 @@ public class PanelPairingSwiss extends JPanel {
         wrap.add(tabel, BorderLayout.CENTER);
 
         Kartu kartuKlasemen = new Kartu(new BorderLayout(0, 8));
-        String judulTabel = fase.getTipeSkor() == TipeSkor.SKOR_SWISS_CATUR
-                ? "Klasemen Sementara & Tie-Breaker (Buchholz Cut-1 -> Buchholz -> Sonneborn-Berger)"
-                : "Klasemen Swiss Stage (Target Lolos: " + fase.getTargetMenangLolos()
-                        + "W | Gugur: " + fase.getBatasKalahGugur() + "L)";
-        kartuKlasemen.add(Tema.label(judulTabel, Font.BOLD, 15f), BorderLayout.NORTH);
+        String judulTabel;
+        if (fase.getTipeSkor() == TipeSkor.SKOR_SWISS_CATUR) {
+            judulTabel = "Klasemen Sementara & Tie-Breaker (Direct -> Buchholz Cut-1 -> Buchholz -> SB)";
+        } else if (fase.getAturanEliminasi() == AturanEliminasi.SWISS_3W_3L) {
+            judulTabel = "Klasemen Swiss Stage (Target Lolos: " + fase.getTargetMenangLolos()
+                    + "W | Gugur: " + fase.getBatasKalahGugur() + "L)";
+        } else {
+            judulTabel = "Klasemen Swiss Stage (" + fase.getJumlahRonde() + " Ronde — Top "
+                    + fase.getBatasLolos() + " Lolos)";
+        }
+        kartuKlasemen.add(EllipsisLabel.bold(judulTabel, 15f), BorderLayout.NORTH);
         kartuKlasemen.add(wrap, BorderLayout.CENTER);
         kartuKlasemen.setAlignmentX(LEFT_ALIGNMENT);
         stack.add(kartuKlasemen);
@@ -158,12 +169,12 @@ public class PanelPairingSwiss extends JPanel {
         String n1 = s1 != null ? (isCatur ? "[Putih] " : "") + s1.getNamaTampilan() : "-";
         String n2 = s2 != null ? s2.getNamaTampilan() + (isCatur ? " [Hitam]" : "") : "BYE";
 
-        JPanel top = new JPanel(new BorderLayout());
+        JPanel top = new JPanel(new BorderLayout(8, 0));
         top.setOpaque(false);
         String poolInfo = (m.getKodeGrupAtauLobby() != null && !m.getKodeGrupAtauLobby().isBlank())
                 ? " • " + m.getKodeGrupAtauLobby() : "";
-        top.add(Tema.redup("Meja " + m.getSlotUrutan() + " (" + m.getKodeMatch() + ")" + poolInfo, Font.BOLD, 11f),
-                BorderLayout.WEST);
+        top.add(EllipsisLabel.bold("Meja " + m.getSlotUrutan() + " (" + m.getKodeMatch() + ")" + poolInfo, 11f),
+                BorderLayout.CENTER);
         JPanel badges = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
         badges.setOpaque(false);
         if (userIn) {
@@ -175,7 +186,7 @@ public class PanelPairingSwiss extends JPanel {
         String hasilTeks = m.isSelesai()
                 ? (isCatur && m.getCatatanHasil() != null ? m.getCatatanHasil() : m.teksSkorH2H())
                 : "vs";
-        JLabel lblPair = Tema.label(n1 + "   " + hasilTeks + "   " + n2, Font.BOLD, 12.5f);
+        EllipsisLabel lblPair = EllipsisLabel.bold(n1 + "   " + hasilTeks + "   " + n2, 12.5f);
         c.add(top, BorderLayout.NORTH);
         c.add(lblPair, BorderLayout.CENTER);
 

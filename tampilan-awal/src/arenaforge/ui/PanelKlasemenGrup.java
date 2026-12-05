@@ -6,6 +6,7 @@ import arenaforge.model.FaseTurnamen;
 import arenaforge.model.HasilPesertaMatch;
 import arenaforge.model.Pertandingan;
 import arenaforge.model.PesertaTurnamen;
+import arenaforge.model.TipeSkor;
 import arenaforge.model.skor.AturanSkor;
 import arenaforge.service.StandingsService;
 import java.awt.BorderLayout;
@@ -52,8 +53,7 @@ public class PanelKlasemenGrup extends JPanel {
         AturanSkor aturanSkor = fase.getAturanSkor();
 
         int cols = perGrup.size() > 1 ? 2 : 1;
-        JPanel gridGrup = new JPanel(new GridLayout(0, cols, 16, 16));
-        gridGrup.setOpaque(false);
+        ResponsiveGridPanel gridGrup = new ResponsiveGridPanel(380, cols, 16, 16);
 
         for (Map.Entry<String, List<BarisKlasemen>> entry : perGrup.entrySet()) {
             gridGrup.add(buatKartuGrup(entry.getKey(), entry.getValue(), aturanSkor, highlightPesertaId));
@@ -63,8 +63,8 @@ public class PanelKlasemenGrup extends JPanel {
         stack.add(Box.createVerticalStrut(18));
 
         // Daftar Pertandingan Fase Grup
-        JLabel lblJudulMatch = Tema.label("Jadwal & Hasil Pertandingan " + fase.getNamaFase()
-                + (editable ? " (Klik pertandingan untuk input/ubah skor)" : ""), Font.BOLD, 15f);
+        EllipsisLabel lblJudulMatch = EllipsisLabel.bold("Jadwal & Hasil Pertandingan " + fase.getNamaFase()
+                + (editable ? " (Klik pertandingan untuk input/ubah skor)" : ""), 15f);
         lblJudulMatch.setAlignmentX(LEFT_ALIGNMENT);
         stack.add(lblJudulMatch);
         stack.add(Box.createVerticalStrut(10));
@@ -75,11 +75,11 @@ public class PanelKlasemenGrup extends JPanel {
             matchByGrup.computeIfAbsent(g, k -> new ArrayList<>()).add(m);
         }
 
+        boolean catur = fase.getTipeSkor() == TipeSkor.SKOR_SWISS_CATUR;
         for (Map.Entry<String, List<Pertandingan>> entry : matchByGrup.entrySet()) {
-            JPanel gridM = new JPanel(new GridLayout(0, 2, 12, 10));
-            gridM.setOpaque(false);
+            ResponsiveGridPanel gridM = new ResponsiveGridPanel(310, 2, 12, 10);
             for (Pertandingan m : entry.getValue()) {
-                gridM.add(buatKartuMatchH2H(m, editable, highlightPesertaId, onMatchClick));
+                gridM.add(buatKartuMatchH2H(m, editable, highlightPesertaId, catur, onMatchClick));
             }
             Kartu cardMatch = new Kartu(new BorderLayout(0, 8));
             cardMatch.add(Tema.label(entry.getKey(), Font.BOLD, 14f), BorderLayout.NORTH);
@@ -133,9 +133,9 @@ public class PanelKlasemenGrup extends JPanel {
         panelTabel.add(tabel, BorderLayout.CENTER);
 
         Kartu kartu = new Kartu(new BorderLayout(0, 8));
-        JPanel header = new JPanel(new BorderLayout());
+        JPanel header = new JPanel(new BorderLayout(8, 0));
         header.setOpaque(false);
-        header.add(Tema.label(namaGrup, Font.BOLD, 15f), BorderLayout.WEST);
+        header.add(EllipsisLabel.bold(namaGrup, 15f), BorderLayout.CENTER);
         if (cutoff > 0 && cutoff < rows.size()) {
             header.add(new Lencana("Top " + cutoff + " Lolos", Lencana.Jenis.LOLOS), BorderLayout.EAST);
         }
@@ -148,6 +148,7 @@ public class PanelKlasemenGrup extends JPanel {
             Pertandingan m,
             boolean editable,
             Integer highlightPesertaId,
+            boolean catur,
             Consumer<Pertandingan> onMatchClick) {
         boolean userMatch = highlightPesertaId != null && m.melibatkanPeserta(highlightPesertaId);
         Kartu c = new Kartu(new BorderLayout(10, 4))
@@ -161,12 +162,20 @@ public class PanelKlasemenGrup extends JPanel {
         HasilPesertaMatch s2 = m.getSlot(2);
         String n1 = s1 != null ? s1.getNamaTampilan() : "TBD";
         String n2 = s2 != null ? s2.getNamaTampilan() : "TBD";
+        if (catur) {
+            if (!"TBD".equalsIgnoreCase(n1) && !"BYE".equalsIgnoreCase(n1)) {
+                n1 = "[Putih] " + n1;
+            }
+            if (!"TBD".equalsIgnoreCase(n2) && !"BYE".equalsIgnoreCase(n2)) {
+                n2 = n2 + " [Hitam]";
+            }
+        }
 
-        JPanel top = new JPanel(new BorderLayout());
+        JPanel top = new JPanel(new BorderLayout(8, 0));
         top.setOpaque(false);
         String head = m.getKodeMatch()
                 + (m.getCatatanHasil() != null && !m.getCatatanHasil().isBlank() ? " • " + m.getCatatanHasil() : "");
-        top.add(Tema.redup(head, Font.BOLD, 11f), BorderLayout.WEST);
+        top.add(EllipsisLabel.plain(head, 11f, Tema.TEKS_REDUP), BorderLayout.CENTER);
         JPanel badges = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
         badges.setOpaque(false);
         if (userMatch) {
@@ -175,7 +184,7 @@ public class PanelKlasemenGrup extends JPanel {
         badges.add(Lencana.dariStatus(m.isSelesai() ? "SELESAI" : "SIAP"));
         top.add(badges, BorderLayout.EAST);
 
-        JLabel lblMatch = Tema.label(n1 + "   " + m.teksSkorH2H() + "   " + n2, Font.BOLD, 13f);
+        EllipsisLabel lblMatch = EllipsisLabel.bold(n1 + "   " + m.teksSkorH2H() + "   " + n2, 13f);
         c.add(top, BorderLayout.NORTH);
         c.add(lblMatch, BorderLayout.CENTER);
 

@@ -13,6 +13,7 @@ import arenaforge.model.StatusPeserta;
 import arenaforge.model.TipeFase;
 import arenaforge.model.TipeSkor;
 import arenaforge.model.Turnamen;
+import arenaforge.model.skor.SkorBO;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -86,7 +87,26 @@ public class SwissPairingService implements StageEngine {
             HasilPesertaMatch a = m.getSlot(1);
             HasilPesertaMatch b = m.getSlot(2);
             if (a != null && b != null && b.getPesertaId() != null) {
-                if (esports || i % 2 == 0) {
+                if (fase.getTipeSkor() == TipeSkor.SKOR_BO) {
+                    int targetWin = SkorBO.parseBatasMaksSkor(m, fase);
+                    a.setSkorUtama(targetWin);
+                    a.setPoinDiperoleh(fase.getPoinMenangGrup());
+                    a.setStatusHasil(Hasil.MENANG);
+                    b.setSkorUtama(i % 2 == 0 ? 0.0 : Math.max(0, targetWin - 1));
+                    b.setPoinDiperoleh(0.0);
+                    b.setStatusHasil(Hasil.KALAH);
+                    m.setCatatanHasil(SkorBO.resolusiFormatMatch(m, fase));
+                } else if (fase.getTipeSkor() == TipeSkor.SKOR_GOL) {
+                    if (i % 2 == 0) {
+                        a.setSkorUtama(2.0); a.setPoinDiperoleh(fase.getPoinMenangGrup()); a.setStatusHasil(Hasil.MENANG);
+                        b.setSkorUtama(1.0); b.setPoinDiperoleh(0.0); b.setStatusHasil(Hasil.KALAH);
+                        m.setCatatanHasil("2 - 1");
+                    } else {
+                        a.setSkorUtama(1.0); a.setPoinDiperoleh(1.0); a.setStatusHasil(Hasil.SERI);
+                        b.setSkorUtama(1.0); b.setPoinDiperoleh(1.0); b.setStatusHasil(Hasil.SERI);
+                        m.setCatatanHasil("1 - 1");
+                    }
+                } else if (esports || i % 2 == 0) {
                     a.setSkorUtama(1.0); a.setPoinDiperoleh(fase.getPoinMenangGrup()); a.setStatusHasil(Hasil.MENANG);
                     b.setSkorUtama(0.0); b.setPoinDiperoleh(0.0); b.setStatusHasil(Hasil.KALAH);
                     m.setCatatanHasil(esports ? "1 - 0 (BO1)" : "1 - 0");
@@ -121,6 +141,7 @@ public class SwissPairingService implements StageEngine {
         Map<Integer, Integer> jumlahPutih = new HashMap<>();
         Map<Integer, Integer> winCount = new HashMap<>();
         Map<Integer, Integer> lossCount = new HashMap<>();
+        Set<Integer> pernahBye = new HashSet<>();
         for (PesertaTurnamen p : peserta) {
             pernahKetemu.put(p.getId(), new HashSet<>());
             jumlahPutih.put(p.getId(), 0);
@@ -130,8 +151,15 @@ public class SwissPairingService implements StageEngine {
         for (Pertandingan m : history) {
             HasilPesertaMatch s1 = m.getSlot(1);
             HasilPesertaMatch s2 = m.getSlot(2);
+            boolean isBye = (m.getKodeMatch() != null && m.getKodeMatch().toUpperCase().contains("BYE"))
+                    || (s1 != null && s1.getPesertaId() != null && (s2 == null || s2.getPesertaId() == null));
+            if (isBye && s1 != null && s1.getPesertaId() != null) {
+                pernahBye.add(s1.getPesertaId());
+            }
             if (s1 != null && s1.getPesertaId() != null) {
-                jumlahPutih.merge(s1.getPesertaId(), 1, Integer::sum);
+                if (!isBye) {
+                    jumlahPutih.merge(s1.getPesertaId(), 1, Integer::sum);
+                }
                 if (s1.getStatusHasil() == Hasil.MENANG) winCount.merge(s1.getPesertaId(), 1, Integer::sum);
                 if (s1.getStatusHasil() == Hasil.KALAH) lossCount.merge(s1.getPesertaId(), 1, Integer::sum);
                 if (s2 != null && s2.getPesertaId() != null) {
@@ -162,6 +190,22 @@ public class SwissPairingService implements StageEngine {
                 }
                 ordered.add(p);
             }
+        }
+
+        // FIDE Pairing-Allocated BYE: tentukan SEBELUM pairing kepada pemain terbawah yang belum pernah mendapat BYE
+        PesertaTurnamen preByePlayer = null;
+        if (ordered.size() % 2 == 1) {
+            int byeIdx = -1;
+            for (int i = ordered.size() - 1; i >= 0; i--) {
+                if (!pernahBye.contains(ordered.get(i).getId())) {
+                    byeIdx = i;
+                    break;
+                }
+            }
+            if (byeIdx == -1) {
+                byeIdx = ordered.size() - 1;
+            }
+            preByePlayer = ordered.remove(byeIdx);
         }
 
         List<Pertandingan> roundMatches = new ArrayList<>();
@@ -214,32 +258,30 @@ public class SwissPairingService implements StageEngine {
             }
         }
 
-        // BYE 1 poin penuh untuk peserta ganjil
-        for (int i = 0; i < ordered.size(); i++) {
-            if (!paired[i]) {
-                PesertaTurnamen byePlayer = ordered.get(i);
-                Pertandingan byeMatch = new Pertandingan();
-                byeMatch.setId(tempId--);
-                byeMatch.setTurnamenId(turnamenId);
-                byeMatch.setFaseSistemId(fase.getId());
-                byeMatch.setKodeMatch("R" + roundNum + "-BYE");
-                byeMatch.setKodeGrupAtauLobby("Ronde " + roundNum);
-                byeMatch.setRondeKe(roundNum);
-                byeMatch.setSlotUrutan(meja);
-                byeMatch.setJadwalWaktu(start);
-                byeMatch.setStatusMatch(StatusMatch.SELESAI);
-                double byePts = fase.getTipeSkor() == TipeSkor.SKOR_SWISS_CATUR ? 1.0 : fase.getPoinMenangGrup();
-                byeMatch.setCatatanHasil("BYE (+" + Pertandingan.formatAngka(byePts) + ")");
-                HasilPesertaMatch h = new HasilPesertaMatch();
-                h.setSlotKe(1);
-                h.setPesertaId(byePlayer.getId());
-                h.setNamaPeserta(byePlayer.getNamaTampilan());
-                h.setSkorUtama(1.0);
-                h.setPoinDiperoleh(byePts);
-                h.setStatusHasil(Hasil.MENANG);
-                byeMatch.getDaftarHasil().add(h);
-                roundMatches.add(byeMatch);
-            }
+        // BYE 1 poin penuh untuk peserta ganjil (maksimal 1x per peserta selama masih ada yang belum BYE)
+        if (preByePlayer != null) {
+            Pertandingan byeMatch = new Pertandingan();
+            byeMatch.setId(tempId--);
+            byeMatch.setTurnamenId(turnamenId);
+            byeMatch.setFaseSistemId(fase.getId());
+            byeMatch.setKodeMatch("R" + roundNum + "-BYE");
+            byeMatch.setKodeGrupAtauLobby("Ronde " + roundNum);
+            byeMatch.setRondeKe(roundNum);
+            byeMatch.setSlotUrutan(meja);
+            byeMatch.setJadwalWaktu(start);
+            byeMatch.setStatusMatch(StatusMatch.SELESAI);
+            double byePts = fase.getTipeSkor() == TipeSkor.SKOR_SWISS_CATUR ? 1.0 : fase.getPoinMenangGrup();
+            byeMatch.setCatatanHasil("BYE (+" + Pertandingan.formatAngka(byePts) + ")");
+            HasilPesertaMatch h = new HasilPesertaMatch();
+            h.setSlotKe(1);
+            h.setPesertaId(preByePlayer.getId());
+            h.setNamaPeserta(preByePlayer.getNamaTampilan());
+            h.setPlaceholderTeks("BYE");
+            h.setSkorUtama(1.0);
+            h.setPoinDiperoleh(byePts);
+            h.setStatusHasil(Hasil.MENANG);
+            byeMatch.getDaftarHasil().add(h);
+            roundMatches.add(byeMatch);
         }
         return roundMatches;
     }

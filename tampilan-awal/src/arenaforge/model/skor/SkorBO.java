@@ -80,10 +80,37 @@ public class SkorBO implements AturanSkor {
         return fase.getFormatBoAtauRonde();
     }
 
+    public static boolean isFormatMurniFT(String fmt) {
+        if (fmt == null || fmt.isBlank()) {
+            return false;
+        }
+        String up = fmt.trim().toUpperCase(Locale.ROOT);
+        if (up.startsWith("FT") || up.startsWith("FIRST TO")) {
+            return true;
+        }
+        int idxFt = up.indexOf("FT");
+        int idxBo = up.indexOf("BO");
+        return idxFt >= 0 && (idxBo < 0 || idxFt < idxBo);
+    }
+
+    public static int parseBatasMaksSkor(Pertandingan match, FaseTurnamen fase) {
+        String fmtAktif = resolusiFormatMatch(match, fase);
+        boolean murniFT = isFormatMurniFT(fmtAktif);
+        if (murniFT) {
+            Integer targetFT = parseTargetFirstTo(fmtAktif);
+            return targetFT != null ? targetFT : 5;
+        }
+        int bo = parseJumlahGameBO(fmtAktif);
+        if (bo == 2 && fase.getTipeFase() == TipeFase.GROUP_ROBIN) {
+            return 2;
+        }
+        return (bo / 2) + 1;
+    }
+
     @Override
     public String getRingkasanAturan(FaseTurnamen fase) {
         String fmt = fase.getFormatBoAtauRonde();
-        if (fmt != null && fmt.toUpperCase(Locale.ROOT).contains("FT") && !fmt.toUpperCase(Locale.ROOT).contains("BO")) {
+        if (isFormatMurniFT(fmt)) {
             Integer ft = parseTargetFirstTo(fmt);
             return "Format " + fmt + (ft != null ? " (First to " + ft + " menang)" : "");
         }
@@ -108,6 +135,10 @@ public class SkorBO implements AturanSkor {
         if (a == null || b == null || a.getPesertaId() == null || b.getPesertaId() == null) {
             throw new AturanTurnamenException("Kedua slot peserta harus terisi sebelum skor dicatat.");
         }
+        if (Math.abs(a.getSkorUtama() - Math.round(a.getSkorUtama())) > 1e-6
+                || Math.abs(b.getSkorUtama() - Math.round(b.getSkorUtama())) > 1e-6) {
+            throw new AturanTurnamenException("Skor Best-Of / First-To wajib berupa bilangan bulat.");
+        }
         int sa = (int) Math.round(a.getSkorUtama());
         int sb = (int) Math.round(b.getSkorUtama());
         if (sa < 0 || sb < 0) {
@@ -115,8 +146,7 @@ public class SkorBO implements AturanSkor {
         }
 
         String fmtAktif = resolusiFormatMatch(match, fase);
-        boolean murniFT = fmtAktif != null && fmtAktif.toUpperCase(Locale.ROOT).contains("FT")
-                && !fmtAktif.toUpperCase(Locale.ROOT).contains("BO");
+        boolean murniFT = isFormatMurniFT(fmtAktif);
         int bo = parseJumlahGameBO(fmtAktif);
 
         if (murniFT) {
@@ -173,9 +203,15 @@ public class SkorBO implements AturanSkor {
 
     @Override
     public Comparator<BarisKlasemen> komparatorKlasemen(FaseTurnamen fase) {
+        if (fase != null && fase.getTipeFase() == TipeFase.SWISS) {
+            return Comparator.comparingDouble(BarisKlasemen::getTotalPoin)
+                    .thenComparingDouble(BarisKlasemen::getBuchholz)
+                    .thenComparingInt(BarisKlasemen::getSelisih)
+                    .thenComparingInt(BarisKlasemen::getGolMasuk)
+                    .reversed();
+        }
         return Comparator.comparingDouble(BarisKlasemen::getTotalPoin)
                 .thenComparingInt(BarisKlasemen::getSelisih)
-                .thenComparingDouble(BarisKlasemen::getBuchholz)
                 .thenComparingInt(BarisKlasemen::getGolMasuk)
                 .reversed();
     }

@@ -12,22 +12,22 @@ import arenaforge.ui.FormDialog;
 import arenaforge.ui.Formulir;
 import arenaforge.ui.Isian;
 import arenaforge.ui.Pesan;
+import arenaforge.ui.StepperAngka;
 import arenaforge.ui.Tombol;
+import arenaforge.ui.icons.NavIcons;
 import java.awt.BorderLayout;
 import java.awt.Window;
 import java.time.LocalDate;
 import java.util.List;
 import javax.swing.JPanel;
-import javax.swing.JSpinner;
 import javax.swing.JTextField;
-import javax.swing.SpinnerNumberModel;
 
 /** Dialog Panitia untuk membuat Turnamen baru dari GameProfile + SistemTurnamen terpilih. */
 public class DialogBuatTurnamen extends FormDialog {
     private final ComboGelap<GameProfile> cbGame;
     private final ComboGelap<SistemTurnamen> cbSistem = new ComboGelap<>();
     private final JTextField tfNama = Isian.teks(22);
-    private final JSpinner spKuota = new JSpinner(new SpinnerNumberModel(8, 2, 64, 1));
+    private final StepperAngka stKuota = StepperAngka.bilanganBulat(8, 2, 64);
     private final JTextField tfTanggal = Isian.teks(14);
     private Turnamen hasil;
 
@@ -40,7 +40,7 @@ public class DialogBuatTurnamen extends FormDialog {
         cbSistem.addActionListener(e -> {
             SistemTurnamen s = (SistemTurnamen) cbSistem.getSelectedItem();
             if (s != null) {
-                spKuota.setValue(s.getKuotaAwal());
+                stKuota.setValue(s.getKuotaAwal());
             }
         });
 
@@ -55,7 +55,7 @@ public class DialogBuatTurnamen extends FormDialog {
                 .tambah("Game", cbGame)
                 .tambah("Sistem Turnamen", cbSistem)
                 .tambah("Nama Turnamen", tfNama)
-                .tambah("Kuota Peserta", spKuota)
+                .tambah("Kuota Peserta", stKuota)
                 .tambah("Tanggal Mulai (YYYY-MM-DD)", tfTanggal);
 
         JPanel isi = new JPanel(new BorderLayout());
@@ -63,8 +63,8 @@ public class DialogBuatTurnamen extends FormDialog {
         isi.setBorder(Tema.padding(16, 22, 8, 22));
         isi.add(form, BorderLayout.CENTER);
 
-        Tombol btnBuat = new Tombol("Buat Turnamen", Tombol.Jenis.UTAMA);
-        Tombol btnBatal = new Tombol("Batal", Tombol.Jenis.KEDUA);
+        Tombol btnBuat = new Tombol("Buat Turnamen", Tombol.Jenis.PRIMARY, NavIcons.check(14, Tema.TEKS));
+        Tombol btnBatal = new Tombol("Batal", Tombol.Jenis.GHOST);
         btnBuat.addActionListener(e -> simpan());
         btnBatal.addActionListener(e -> dispose());
 
@@ -87,7 +87,7 @@ public class DialogBuatTurnamen extends FormDialog {
         }
         SistemTurnamen selected = (SistemTurnamen) cbSistem.getSelectedItem();
         if (selected != null) {
-            spKuota.setValue(selected.getKuotaAwal());
+            stKuota.setValue(selected.getKuotaAwal());
         }
     }
 
@@ -100,7 +100,7 @@ public class DialogBuatTurnamen extends FormDialog {
         GameProfile g = (GameProfile) cbGame.getSelectedItem();
         SistemTurnamen s = (SistemTurnamen) cbSistem.getSelectedItem();
         String nama = tfNama.getText().trim();
-        int kuota = (Integer) spKuota.getValue();
+        int kuota = stKuota.getIntValue();
         LocalDate tgl;
         try {
             tgl = LocalDate.parse(tfTanggal.getText().trim());

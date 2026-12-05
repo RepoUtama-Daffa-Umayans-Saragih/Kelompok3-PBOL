@@ -56,12 +56,18 @@ public class SkorSoloLobby implements AturanSkor {
         String juaraNama = null;
 
         for (HasilPesertaMatch h : match.getDaftarHasil()) {
+            if (h.getPesertaId() == null) {
+                throw new AturanTurnamenException("Semua slot peserta lobby harus terisi.");
+            }
             Integer rank = h.getPeringkatLobby();
             if (rank == null || rank < 1 || rank > n) {
                 throw new AturanTurnamenException("Setiap peserta harus mendapat peringkat unik 1 sampai " + n + ".");
             }
             if (!dipakai.add(rank)) {
                 throw new AturanTurnamenException("Peringkat #" + rank + " terduplikasi di dalam lobby.");
+            }
+            if (h.getJumlahKill() != 0) {
+                throw new AturanTurnamenException("Mode Solo Lobby tidak menggunakan poin kill; jumlah kill harus 0 (" + h.getNamaTampilan() + ").");
             }
             double pts = hitungPoinDefault(fase, rank);
             h.setJumlahKill(0);

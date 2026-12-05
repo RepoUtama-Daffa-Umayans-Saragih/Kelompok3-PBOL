@@ -119,6 +119,12 @@ public class MatchService {
         turnamenDAO.updateStatusDanFaseAktif(turnamen.getId(), StatusTurnamen.SELESAI, fase.getId());
     }
 
+    public void sinkronStatusSwiss3W3L(Turnamen turnamen, FaseTurnamen fase) throws SQLException {
+        if (turnamen != null && fase != null && fase.getAturanEliminasi() == AturanEliminasi.SWISS_3W_3L) {
+            perbaruiStatusSwiss3W3L(turnamen, fase);
+        }
+    }
+
     private void perbaruiStatusSwiss3W3L(Turnamen turnamen, FaseTurnamen fase) throws SQLException {
         int tw = fase.getTargetMenangLolos() > 0 ? fase.getTargetMenangLolos() : 3;
         int bl = fase.getBatasKalahGugur() > 0 ? fase.getBatasKalahGugur() : 3;
@@ -162,17 +168,23 @@ public class MatchService {
     private void prosesPropagasiBracket(Turnamen turnamen, FaseTurnamen fase, Pertandingan match) throws SQLException {
         HasilPesertaMatch winner = match.getPemenang();
         HasilPesertaMatch loser = match.getKalah();
+        boolean faseTerakhir = turnamen.getSistemTurnamen() == null
+                || turnamen.getSistemTurnamen().getFaseBerikutnya(fase) == null;
 
         // Kasus GSL Group Stage: Pemenang WIN (Seed 1) dan DEC (Seed 2) berstatus LOLOS tanpa menutup fase sebelum semua grup selesai
         if (fase.getTipeFase() == TipeFase.GSL_GROUP && match.getNextWinMatchId() == null) {
             if (winner != null && winner.getPesertaId() != null) {
                 pesertaDAO.updateStatusDanPosisi(winner.getPesertaId(), StatusPeserta.LOLOS, null);
+                sinkronMemoriStatus(turnamen, winner.getPesertaId(), StatusPeserta.LOLOS, null);
             }
             if (loser != null && loser.getPesertaId() != null) {
                 if (match.getNextLoseMatchId() != null) {
                     pertandinganDAO.assignPesertaToSlot(match.getNextLoseMatchId(), match.getNextLoseSlot(), loser.getPesertaId());
+                    sinkronMemoriSlot(turnamen, match.getNextLoseMatchId(), match.getNextLoseSlot(),
+                            loser.getPesertaId(), loser.getNamaTampilan());
                 } else {
                     pesertaDAO.updateStatusDanPosisi(loser.getPesertaId(), StatusPeserta.GUGUR, null);
+                    sinkronMemoriStatus(turnamen, loser.getPesertaId(), StatusPeserta.GUGUR, null);
                 }
             }
             return;
@@ -189,17 +201,26 @@ public class MatchService {
                     resetMatch.setCatatanHasil("Reset Tidak Diperlukan");
                     pertandinganDAO.saveHasilPertandingan(resetMatch);
                 }
-                pesertaDAO.updateStatusDanPosisi(winner.getPesertaId(), StatusPeserta.JUARA, 1);
+                StatusPeserta statusJuara = faseTerakhir ? StatusPeserta.JUARA : StatusPeserta.LOLOS;
+                pesertaDAO.updateStatusDanPosisi(winner.getPesertaId(), statusJuara, 1);
+                sinkronMemoriStatus(turnamen, winner.getPesertaId(), statusJuara, 1);
                 pesertaDAO.updateStatusDanPosisi(loser.getPesertaId(), StatusPeserta.GUGUR, 2);
-                turnamen.setStatus(StatusTurnamen.SELESAI);
-                turnamenDAO.updateStatusDanFaseAktif(turnamen.getId(), StatusTurnamen.SELESAI, match.getFaseSistemId());
+                sinkronMemoriStatus(turnamen, loser.getPesertaId(), StatusPeserta.GUGUR, 2);
+                if (faseTerakhir) {
+                    turnamen.setStatus(StatusTurnamen.SELESAI);
+                    turnamenDAO.updateStatusDanFaseAktif(turnamen.getId(), StatusTurnamen.SELESAI, match.getFaseSistemId());
+                }
                 return;
             } else {
                 // Juara Lower menang GF Set 1 => Picu GF-RESET! Slot 1 = Juara Upper (loser GF1), Slot 2 = Juara Lower (winner GF1)
                 pertandinganDAO.assignPesertaToSlot(match.getNextLoseMatchId(), 1, loser.getPesertaId());
                 pertandinganDAO.assignPesertaToSlot(match.getNextLoseMatchId(), 2, winner.getPesertaId());
+                sinkronMemoriSlot(turnamen, match.getNextLoseMatchId(), 1, loser.getPesertaId(), loser.getNamaTampilan());
+                sinkronMemoriSlot(turnamen, match.getNextLoseMatchId(), 2, winner.getPesertaId(), winner.getNamaTampilan());
                 pesertaDAO.updateStatusDanPosisi(loser.getPesertaId(), StatusPeserta.LOWER, null);
                 pesertaDAO.updateStatusDanPosisi(winner.getPesertaId(), StatusPeserta.LOWER, null);
+                sinkronMemoriStatus(turnamen, loser.getPesertaId(), StatusPeserta.LOWER, null);
+                sinkronMemoriStatus(turnamen, winner.getPesertaId(), StatusPeserta.LOWER, null);
                 return;
             }
         }
@@ -207,18 +228,27 @@ public class MatchService {
         if (winner != null && winner.getPesertaId() != null) {
             if (match.getNextWinMatchId() != null) {
                 pertandinganDAO.assignPesertaToSlot(match.getNextWinMatchId(), match.getNextWinSlot(), winner.getPesertaId());
+                sinkronMemoriSlot(turnamen, match.getNextWinMatchId(), match.getNextWinSlot(),
+                        winner.getPesertaId(), winner.getNamaTampilan());
                 if ("LOWER".equals(match.getKodeGrupAtauLobby())) {
                     pesertaDAO.updateStatusDanPosisi(winner.getPesertaId(), StatusPeserta.LOWER, null);
+                    sinkronMemoriStatus(turnamen, winner.getPesertaId(), StatusPeserta.LOWER, null);
                 } else if ("UPPER".equals(match.getKodeGrupAtauLobby())) {
                     pesertaDAO.updateStatusDanPosisi(winner.getPesertaId(), StatusPeserta.UPPER, null);
+                    sinkronMemoriStatus(turnamen, winner.getPesertaId(), StatusPeserta.UPPER, null);
                 }
             } else {
-                pesertaDAO.updateStatusDanPosisi(winner.getPesertaId(), StatusPeserta.JUARA, 1);
+                StatusPeserta statusJuara = faseTerakhir ? StatusPeserta.JUARA : StatusPeserta.LOLOS;
+                pesertaDAO.updateStatusDanPosisi(winner.getPesertaId(), statusJuara, 1);
+                sinkronMemoriStatus(turnamen, winner.getPesertaId(), statusJuara, 1);
                 if (loser != null && loser.getPesertaId() != null) {
                     pesertaDAO.updateStatusDanPosisi(loser.getPesertaId(), StatusPeserta.GUGUR, 2);
+                    sinkronMemoriStatus(turnamen, loser.getPesertaId(), StatusPeserta.GUGUR, 2);
                 }
-                turnamen.setStatus(StatusTurnamen.SELESAI);
-                turnamenDAO.updateStatusDanFaseAktif(turnamen.getId(), StatusTurnamen.SELESAI, match.getFaseSistemId());
+                if (faseTerakhir) {
+                    turnamen.setStatus(StatusTurnamen.SELESAI);
+                    turnamenDAO.updateStatusDanFaseAktif(turnamen.getId(), StatusTurnamen.SELESAI, match.getFaseSistemId());
+                }
                 return;
             }
         }
@@ -226,34 +256,72 @@ public class MatchService {
         if (loser != null && loser.getPesertaId() != null) {
             if (match.getNextLoseMatchId() != null) {
                 pertandinganDAO.assignPesertaToSlot(match.getNextLoseMatchId(), match.getNextLoseSlot(), loser.getPesertaId());
+                sinkronMemoriSlot(turnamen, match.getNextLoseMatchId(), match.getNextLoseSlot(),
+                        loser.getPesertaId(), loser.getNamaTampilan());
                 pesertaDAO.updateStatusDanPosisi(loser.getPesertaId(), StatusPeserta.LOWER, null);
+                sinkronMemoriStatus(turnamen, loser.getPesertaId(), StatusPeserta.LOWER, null);
+                Pertandingan dropTarget = cariById(turnamen, match.getNextLoseMatchId());
+                cekDanPropagasiBye(turnamen, dropTarget, loser.getPesertaId(), loser.getNamaTampilan(), match.getNextLoseSlot());
             } else {
                 pesertaDAO.updateStatusDanPosisi(loser.getPesertaId(), StatusPeserta.GUGUR, null);
+                sinkronMemoriStatus(turnamen, loser.getPesertaId(), StatusPeserta.GUGUR, null);
             }
         }
+    }
 
-        for (Pertandingan other : turnamen.getDaftarPertandingan()) {
-            if (winner != null && winner.getPesertaId() != null
-                    && match.getNextWinMatchId() != null && other.getId() == match.getNextWinMatchId()) {
-                HasilPesertaMatch slot = other.getSlot(match.getNextWinSlot());
-                if (slot != null) {
-                    slot.setPesertaId(winner.getPesertaId());
-                    slot.setNamaPeserta(winner.getNamaTampilan());
+    private void cekDanPropagasiBye(
+            Turnamen turnamen, Pertandingan targetMatch, int pesertaId, String namaPeserta, int slotTerisi) throws SQLException {
+        if (targetMatch == null || targetMatch.isSelesai()) {
+            return;
+        }
+        int slotLawan = slotTerisi == 1 ? 2 : 1;
+        HasilPesertaMatch sTerisi = targetMatch.getSlot(slotTerisi);
+        HasilPesertaMatch sLawan = targetMatch.getSlot(slotLawan);
+        if (sTerisi == null || sLawan == null || sLawan.getPesertaId() != null) {
+            return;
+        }
+        if (!"BYE".equalsIgnoreCase(sLawan.getPlaceholderTeks())) {
+            return;
+        }
+        sTerisi.setStatusHasil(Hasil.MENANG);
+        sTerisi.setPoinDiperoleh(1.0);
+        sLawan.setStatusHasil(Hasil.KALAH);
+        sLawan.setPoinDiperoleh(0.0);
+        targetMatch.setStatusMatch(StatusMatch.SELESAI);
+        targetMatch.setCatatanHasil("Auto-BYE Lower Bracket");
+        pertandinganDAO.saveHasilPertandingan(targetMatch);
+
+        if (targetMatch.getNextWinMatchId() != null) {
+            pertandinganDAO.assignPesertaToSlot(targetMatch.getNextWinMatchId(), targetMatch.getNextWinSlot(), pesertaId);
+            sinkronMemoriSlot(turnamen, targetMatch.getNextWinMatchId(), targetMatch.getNextWinSlot(), pesertaId, namaPeserta);
+            Pertandingan nextTarget = cariById(turnamen, targetMatch.getNextWinMatchId());
+            cekDanPropagasiBye(turnamen, nextTarget, pesertaId, namaPeserta, targetMatch.getNextWinSlot());
+        }
+    }
+
+    private void sinkronMemoriSlot(Turnamen turnamen, int matchId, int slotKe, Integer pesertaId, String nama) {
+        Pertandingan target = cariById(turnamen, matchId);
+        if (target == null) {
+            return;
+        }
+        HasilPesertaMatch slot = target.getSlot(slotKe);
+        if (slot != null) {
+            slot.setPesertaId(pesertaId);
+            slot.setNamaPeserta(nama);
+        }
+        if (target.isSiapDimainkan() && target.getStatusMatch() == StatusMatch.MENUNGGU) {
+            target.setStatusMatch(StatusMatch.SIAP);
+        }
+    }
+
+    private void sinkronMemoriStatus(Turnamen turnamen, int pesertaId, StatusPeserta status, Integer pos) {
+        for (PesertaTurnamen p : turnamen.getDaftarPeserta()) {
+            if (p.getId() == pesertaId) {
+                p.setStatusPeserta(status);
+                if (pos != null) {
+                    p.setPosisiAkhir(pos);
                 }
-                if (other.isSiapDimainkan() && other.getStatusMatch() == StatusMatch.MENUNGGU) {
-                    other.setStatusMatch(StatusMatch.SIAP);
-                }
-            }
-            if (loser != null && loser.getPesertaId() != null
-                    && match.getNextLoseMatchId() != null && other.getId() == match.getNextLoseMatchId()) {
-                HasilPesertaMatch slot = other.getSlot(match.getNextLoseSlot());
-                if (slot != null) {
-                    slot.setPesertaId(loser.getPesertaId());
-                    slot.setNamaPeserta(loser.getNamaTampilan());
-                }
-                if (other.isSiapDimainkan() && other.getStatusMatch() == StatusMatch.MENUNGGU) {
-                    other.setStatusMatch(StatusMatch.SIAP);
-                }
+                break;
             }
         }
     }
