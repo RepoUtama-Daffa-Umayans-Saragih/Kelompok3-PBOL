@@ -8,6 +8,7 @@ import arenaforge.halaman.DaftarTurnamenPanel;
 import arenaforge.halaman.DialogDaftarTurnamen;
 import arenaforge.halaman.DialogInputSkorH2H;
 import arenaforge.halaman.DialogInputSkorLobby;
+import arenaforge.halaman.DialogPengaturanDB;
 import arenaforge.halaman.GameHubPanel;
 import arenaforge.halaman.Kerangka;
 import arenaforge.halaman.RuangTurnamenPanel;
@@ -217,6 +218,10 @@ public final class VerifyLayoutBounds {
                 LoginDialog login = new LoginDialog();
                 auditWindow("LoginDialog", login, totalViolations);
                 login.dispose();
+
+                DialogPengaturanDB dbDlg = new DialogPengaturanDB(null);
+                auditWindow("DialogPengaturanDB", dbDlg, totalViolations);
+                dbDlg.dispose();
 
                 DialogInputSkorH2H h2hCatur = new DialogInputSkorH2H(null, fx.turnCaturKo, fx.faseCaturKo, fx.matchCaturKo);
                 auditWindow("DialogInputSkorH2H(CaturKO+Armageddon)", h2hCatur, totalViolations);

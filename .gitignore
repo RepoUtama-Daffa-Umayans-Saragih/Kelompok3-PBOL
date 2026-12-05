@@ -6,3 +6,7 @@ target/
 
 # Hasil build IntelliJ
 out/
+
+# Konfigurasi koneksi MariaDB lokal per anggota tim (tidak di-push)
+db.local.properties
+**/db.local.properties

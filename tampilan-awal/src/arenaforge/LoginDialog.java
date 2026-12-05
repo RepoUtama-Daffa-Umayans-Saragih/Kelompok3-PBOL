@@ -1,6 +1,9 @@
 package arenaforge;
 
 import arenaforge.db.DatabaseConnection;
+import arenaforge.db.DatabaseSyncService;
+import arenaforge.db.DatabaseSyncService.ModeSync;
+import arenaforge.db.DatabaseSyncService.StatusSync;
 import arenaforge.halaman.DialogPengaturanDB;
 import arenaforge.model.RoleAkun;
 import arenaforge.model.UserAccount;
@@ -14,6 +17,7 @@ import arenaforge.ui.Kartu;
 import arenaforge.ui.Pesan;
 import arenaforge.ui.SegmentedControl;
 import arenaforge.ui.TeksBungkus;
+import arenaforge.ui.ToastNotification;
 import arenaforge.ui.Tombol;
 import arenaforge.ui.icons.ArenaForgeBrand;
 import arenaforge.ui.icons.NavIcons;
@@ -26,6 +30,8 @@ import java.awt.Font;
 import java.awt.Frame;
 import java.awt.GridBagLayout;
 import java.awt.Window;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.Arrays;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -36,7 +42,7 @@ import javax.swing.JTextField;
 
 /**
  * Dialog Login Split-Screen ArenaForge (100% Native Swing Graphics2D):
- * - Panel Kiri (44%): Ambient Forge Backdrop, vector crest emblem, ringkasan fitur, & Live DB status
+ * - Panel Kiri (44%): Ambient Forge Backdrop, vector crest emblem, ringkasan fitur, & Live DB status + Auto-Sync
  * - Panel Kanan (56%): Segmented role selector, input ikon modern + toggle password, CTA & Daftar Player
  */
 public class LoginDialog extends FormDialog {
@@ -45,9 +51,14 @@ public class LoginDialog extends FormDialog {
     private final Isian.PasswordInput pfPassword = Isian.sandiModern(20, "Masukkan kata sandi", NavIcons.lock(14, Tema.TEKS_REDUP));
     private final EllipsisLabel lblDbStatus = EllipsisLabel.plain("Memeriksa koneksi MariaDB...", 12f, Tema.TEKS_REDUP);
     private final JLabel lblDbDot = new JLabel(StatusIcons.liveDot(9));
+    private final Tombol btnSyncQuick = new Tombol("Sync DB", Tombol.Jenis.SECONDARY, NavIcons.refresh(13, Tema.TEKS)).kecil();
     private final Tombol btnMasuk = new Tombol("Masuk ke ArenaForge", Tombol.Jenis.PRIMARY, null, NavIcons.arrowRight(15, Tema.TEKS)).lebarPenuh();
 
+    private Kartu dbBar;
     private UserAccount loggedUser;
+    private StatusSync statusSyncTerakhir;
+    private boolean syncPromptSudahDitampilkan;
+    private boolean sedangSync;
 
     public LoginDialog() {
         super((Frame) null, "ArenaForge — Masuk");
@@ -65,6 +76,12 @@ public class LoginDialog extends FormDialog {
 
         add(rootSplit, BorderLayout.CENTER);
         getRootPane().setDefaultButton(btnMasuk);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowOpened(WindowEvent e) {
+                tawarkanSyncJikaPerlu();
+            }
+        });
         selesaiDisusun();
         cekKoneksiDatabase();
     }
@@ -117,7 +134,7 @@ public class LoginDialog extends FormDialog {
         features.add(Box.createVerticalGlue());
         kiri.add(features, BorderLayout.CENTER);
 
-        Kartu dbBar = new Kartu(new BorderLayout(8, 0))
+        dbBar = new Kartu(new BorderLayout(8, 0))
                 .warna(Tema.SURFACE_1, Tema.BORDER_HALUS)
                 .lengkung(10);
         dbBar.setBorder(Tema.padding(8, 12, 8, 10));
@@ -128,17 +145,27 @@ public class LoginDialog extends FormDialog {
         dbLeft.add(lblDbDot, BorderLayout.WEST);
         dbLeft.add(lblDbStatus, BorderLayout.CENTER);
 
+        btnSyncQuick.setVisible(false);
+        btnSyncQuick.setToolTipText("Sinkronkan schema & data MariaDB terbaru dari Git");
+        btnSyncQuick.addActionListener(e -> jalankanSinkronisasi());
+
         Tombol btnDb = new Tombol("", Tombol.Jenis.GHOST, NavIcons.settings(15, Tema.TEKS_REDUP)).kecil();
-        btnDb.setToolTipText("Pengaturan Koneksi MariaDB");
+        btnDb.setToolTipText("Pengaturan Koneksi MariaDB & Sinkronisasi Tim");
         btnDb.setPreferredSize(new Dimension(30, 30));
         btnDb.addActionListener(e -> {
             if (new DialogPengaturanDB(this).tampilkan()) {
+                syncPromptSudahDitampilkan = false;
                 cekKoneksiDatabase();
             }
         });
 
+        JPanel dbRight = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
+        dbRight.setOpaque(false);
+        dbRight.add(btnSyncQuick);
+        dbRight.add(btnDb);
+
         dbBar.add(dbLeft, BorderLayout.CENTER);
-        dbBar.add(btnDb, BorderLayout.EAST);
+        dbBar.add(dbRight, BorderLayout.EAST);
         kiri.add(dbBar, BorderLayout.SOUTH);
         return kiri;
     }
@@ -262,16 +289,102 @@ public class LoginDialog extends FormDialog {
         lblDbStatus.setText("Memeriksa koneksi MariaDB...");
         lblDbStatus.setForeground(Tema.TEKS_REDUP);
         lblDbDot.setIcon(StatusIcons.liveDot(9, Tema.CRIMSON));
-        DbTask.run(this, DatabaseConnection::testConnection, status -> {
-            if (status.terhubung()) {
-                lblDbStatus.setText("MariaDB Terhubung");
-                lblDbStatus.setForeground(Tema.TEKS);
-                lblDbDot.setIcon(StatusIcons.liveDot(9, Tema.MERAH));
-            } else {
+        btnSyncQuick.setVisible(false);
+
+        DbTask.run(this, () -> new DatabaseSyncService().cekStatusSync(), status -> {
+            if (!isDisplayable()) {
+                return;
+            }
+            this.statusSyncTerakhir = status;
+            if (status.isServerMati()) {
                 lblDbStatus.setText("Belum terhubung (atur koneksi)");
                 lblDbStatus.setForeground(Tema.MERAH);
                 lblDbDot.setIcon(StatusIcons.xCircle(13, Tema.MERAH));
+                btnSyncQuick.setVisible(false);
+            } else if (status.isDbBelumAda()) {
+                lblDbStatus.setText("DB belum dibuat — klik Sync DB");
+                lblDbStatus.setForeground(Tema.MERAH);
+                lblDbDot.setIcon(StatusIcons.liveDot(9, Tema.CRIMSON));
+                btnSyncQuick.setVisible(true);
+            } else if (status.isPerluUpdate()) {
+                lblDbStatus.setText("Pembaruan DB Git tersedia");
+                lblDbStatus.setForeground(Tema.MERAH);
+                lblDbDot.setIcon(StatusIcons.liveDot(9, Tema.CRIMSON));
+                btnSyncQuick.setVisible(true);
+            } else {
+                lblDbStatus.setText("MariaDB Terhubung (Terbaru)");
+                lblDbStatus.setForeground(Tema.TEKS);
+                lblDbDot.setIcon(StatusIcons.liveDot(9, Tema.MERAH));
+                btnSyncQuick.setVisible(false);
             }
+            if (dbBar != null) {
+                dbBar.revalidate();
+                dbBar.repaint();
+            }
+            tawarkanSyncJikaPerlu();
+        }, err -> {
+            if (!isDisplayable()) {
+                return;
+            }
+            lblDbStatus.setText("Belum terhubung (atur koneksi)");
+            lblDbStatus.setForeground(Tema.MERAH);
+            lblDbDot.setIcon(StatusIcons.xCircle(13, Tema.MERAH));
+            btnSyncQuick.setVisible(false);
+        });
+    }
+
+    private void tawarkanSyncJikaPerlu() {
+        if (!isDisplayable() || !isShowing() || syncPromptSudahDitampilkan || sedangSync || statusSyncTerakhir == null) {
+            return;
+        }
+        if (statusSyncTerakhir.isPerluUpdate() || statusSyncTerakhir.isDbBelumAda()) {
+            syncPromptSudahDitampilkan = true;
+            if (new DialogPembaruanSync(this, statusSyncTerakhir).tampilkan()) {
+                jalankanSinkronisasi();
+            }
+        }
+    }
+
+    private void jalankanSinkronisasi() {
+        if (sedangSync) {
+            return;
+        }
+        sedangSync = true;
+        btnMasuk.setEnabled(false);
+        btnSyncQuick.setEnabled(false);
+        lblDbStatus.setText("Menyinkronkan MariaDB...");
+        lblDbStatus.setForeground(Tema.TEKS_REDUP);
+        lblDbDot.setIcon(StatusIcons.clock(13, Tema.TEKS_REDUP));
+
+        DbTask.run(this, () -> new DatabaseSyncService().sinkronkan(ModeSync.AUTO), hasil -> {
+            sedangSync = false;
+            btnMasuk.setEnabled(true);
+            btnSyncQuick.setEnabled(true);
+            if (!isDisplayable()) {
+                return;
+            }
+            btnSyncQuick.setVisible(false);
+            lblDbStatus.setText("MariaDB Terhubung (Terbaru)");
+            lblDbStatus.setForeground(Tema.TEKS);
+            lblDbDot.setIcon(StatusIcons.liveDot(9, Tema.MERAH));
+            if (dbBar != null) {
+                dbBar.revalidate();
+                dbBar.repaint();
+            }
+            ToastNotification.tampil(this,
+                    "Database disinkronkan (" + hasil.sumberData() + ", " + hasil.jumlahStatement() + " SQL)");
+        }, err -> {
+            sedangSync = false;
+            btnMasuk.setEnabled(true);
+            btnSyncQuick.setEnabled(true);
+            if (!isDisplayable()) {
+                return;
+            }
+            lblDbStatus.setText("Sinkronisasi DB gagal");
+            lblDbStatus.setForeground(Tema.MERAH);
+            lblDbDot.setIcon(StatusIcons.xCircle(13, Tema.MERAH));
+            btnSyncQuick.setVisible(true);
+            Pesan.galat(this, "Sinkronisasi Database Gagal", DatabaseConnection.pesanErrorRamah(err));
         });
     }
 
@@ -317,6 +430,66 @@ public class LoginDialog extends FormDialog {
             tfUsername.setText(baru.getUsername());
             pfPassword.requestFocusInWindow();
             Pesan.info(this, "Akun Dibuat", "Akun @" + baru.getUsername() + " siap digunakan untuk login sebagai Player.");
+        }
+    }
+
+    /** Modal gelap kustom untuk menawarkan sinkronisasi otomatis saat ada update SQL dari Git. */
+    private static final class DialogPembaruanSync extends FormDialog {
+        private boolean setuju;
+
+        DialogPembaruanSync(Window owner, StatusSync st) {
+            super(owner, "Pembaruan Database Terdeteksi");
+
+            String judulTeks = st.isDbBelumAda()
+                    ? "Database ArenaForge belum diinisialisasi"
+                    : "Pembaruan database terbaru terdeteksi dari Git";
+            String detailTeks = st.isDbBelumAda()
+                    ? "Server MariaDB sudah aktif, tetapi database/tabel ArenaForge belum tersedia.\n"
+                            + "Sumber SQL aktif: " + st.sumberRepo() + "\n"
+                            + "Klik 'Sinkronkan DB Sekarang' untuk membuat database dan mengimpor skema + data via JDBC."
+                    : "Skrip SQL terbaru di folder database/ berbeda dengan versi database lokal Anda.\n"
+                            + "Sumber Git: " + st.sumberRepo() + "\n"
+                            + "Versi Repo: " + ringkasHash(st.checksumRepo())
+                            + "   |   Versi Lokal: " + ringkasHash(st.checksumLokal());
+
+            JPanel headRow = new JPanel(new BorderLayout(10, 0));
+            headRow.setOpaque(false);
+            headRow.add(new JLabel(NavIcons.database(22, Tema.MERAH)), BorderLayout.WEST);
+            headRow.add(EllipsisLabel.bold(judulTeks, 15.5f), BorderLayout.CENTER);
+
+            JPanel body = new JPanel(new BorderLayout(0, 12));
+            body.setOpaque(false);
+            body.setBorder(Tema.padding(18, 24, 10, 24));
+            body.add(headRow, BorderLayout.NORTH);
+            body.add(new TeksBungkus(detailTeks, 12.5f, Tema.TEKS_REDUP, 430), BorderLayout.CENTER);
+
+            Tombol btnNanti = new Tombol("Nanti Saja", Tombol.Jenis.SECONDARY);
+            Tombol btnSyncSekarang = new Tombol(
+                    "Sinkronkan DB Sekarang",
+                    Tombol.Jenis.PRIMARY,
+                    NavIcons.refresh(14, Tema.TEKS));
+            btnNanti.addActionListener(e -> dispose());
+            btnSyncSekarang.addActionListener(e -> {
+                setuju = true;
+                dispose();
+            });
+
+            add(body, BorderLayout.CENTER);
+            add(barisTombol(btnNanti, btnSyncSekarang), BorderLayout.SOUTH);
+            getRootPane().setDefaultButton(btnSyncSekarang);
+            selesaiDisusun();
+        }
+
+        boolean tampilkan() {
+            setVisible(true);
+            return setuju;
+        }
+
+        private static String ringkasHash(String hash) {
+            if (hash == null || hash.isEmpty()) {
+                return "belum tercatat";
+            }
+            return hash.length() > 12 ? hash.substring(0, 12) + "..." : hash;
         }
     }
 
